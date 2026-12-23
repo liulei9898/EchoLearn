@@ -28,11 +28,13 @@ async def _frames(engine: ConversationEngine, session_id: str, audio: bytes | No
                                        sample_rate=sample_rate, voice=voice):
         kind = ev["type"]
         if kind == "transcript":
-            yield encode_frame({"type": "transcript", "transcript": ev["text"]})
+            yield encode_frame({"type": "transcript", "transcript": ev["text"],
+                                "keywords": ev.get("keywords", [])})
         elif kind == "reply":
             yield encode_frame({
                 "type": "reply", "reply": ev["text"], "format": "pcm16",
                 "sample_rate": ev["sample_rate"], "timings": ev.get("timings", {}),
+                "keywords": ev.get("keywords", []),
             })
         elif kind == "audio":
             yield encode_frame(
@@ -50,6 +52,7 @@ async def _frames(engine: ConversationEngine, session_id: str, audio: bytes | No
                 "type": "end", "status": "ok", "session_id": session_id,
                 "reply": ev.get("reply", ""), "timings": ev.get("timings", {}),
                 "sample_rate": ev.get("sample_rate", 0), "audio_chunks": seq,
+                "keywords": ev.get("keywords", []),
             })
         elif kind == "error":
             yield encode_frame({"type": "error", "status": "error", "error": ev["error"]})
@@ -192,6 +195,7 @@ def create_app(engine: ConversationEngine, cfg: ServerConfig) -> FastAPI:
                     "X-Session-Id": result.session_id,
                     "X-Transcript-B64": base64.b64encode(result.transcript.encode()).decode(),
                     "X-Reply-B64": base64.b64encode(result.reply.encode()).decode(),
+                    "X-Keywords": json.dumps(result.keywords, ensure_ascii=False),
                     "X-Audio-Sample-Rate": str(result.sample_rate),
                     "X-Timings": json.dumps(result.timings),
                 },
@@ -201,6 +205,7 @@ def create_app(engine: ConversationEngine, cfg: ServerConfig) -> FastAPI:
             "session_id": result.session_id,
             "transcript": result.transcript,
             "reply": result.reply,
+            "keywords": result.keywords,
             "timings": result.timings,
             "audio": {
                 "format": "wav",
@@ -227,6 +232,7 @@ def create_app(engine: ConversationEngine, cfg: ServerConfig) -> FastAPI:
             "status": "ok",
             "session_id": result.session_id,
             "reply": result.reply,
+            "keywords": result.keywords,
             "timings": result.timings,
         }
         if need_audio:

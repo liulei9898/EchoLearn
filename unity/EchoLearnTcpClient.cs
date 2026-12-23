@@ -16,9 +16,11 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using UnityEngine;
 
@@ -37,6 +39,9 @@ public class EchoLearnTcpClient : MonoBehaviour
     public Action<string> OnReply;
     public Action<string> OnError;
     public Action OnSpeakEnd;
+    // 语音关键词（驱动游戏动作）：参数为 (id, action)，action 缺省等于 id
+    public Action<string, string> OnKeyword;
+    readonly HashSet<string> _seenKeywords = new HashSet<string>();
 
     AudioSource _source;
     TcpClient _client;
@@ -85,6 +90,7 @@ public class EchoLearnTcpClient : MonoBehaviour
         }
         string meta = "{\"session_id\":\"" + Escape(sessionId) + "\",\"mode\":\"text\",\"text\":\""
                       + Escape(text) + "\",\"stream\":true,\"payload_len\":0}";
+        _seenKeywords.Clear();
         BeginStream(meta, null);
     }
 
@@ -98,6 +104,7 @@ public class EchoLearnTcpClient : MonoBehaviour
         }
         string meta = "{\"session_id\":\"" + Escape(sessionId) + "\",\"sample_rate\":" + sampleRate
                       + ",\"stream\":true,\"payload_len\":" + pcm16.Length + "}";
+        _seenKeywords.Clear();
         BeginStream(meta, pcm16);
     }
 
@@ -301,6 +308,11 @@ public class EchoLearnTcpClient : MonoBehaviour
         string meta;
         while (_metaIn.TryDequeue(out meta))
         {
+            // 关键词可能出现在 transcript / reply / end 多个帧里，这里按 id 去重
+            foreach (KeyValuePair<string, string> kv in KeywordIds(meta))
+            {
+                if (_seenKeywords.Add(kv.Key) && OnKeyword != null) OnKeyword(kv.Key, kv.Value);
+            }
             string type = JsonField.Str(meta, "type");
             if (type == "transcript")
             {
@@ -324,6 +336,30 @@ public class EchoLearnTcpClient : MonoBehaviour
     void Fail(string msg)
     {
         if (OnError != null) OnError(msg); else Debug.LogError("[EchoLearn] " + msg);
+    }
+
+    // ---------------------------------------------------------------- 关键词解析
+    // 服务端 meta 里的 keywords 形如：
+    //   "keywords":[{"id":"light_on","action":"light_on","name":"开灯",...}]
+    static readonly Regex KeywordRe = new Regex(
+        "\"id\"\\s*:\\s*\"([^\"]*)\"\\s*,\\s*\"action\"\\s*:\\s*\"([^\"]*)\"", RegexOptions.Compiled);
+
+    public static List<KeyValuePair<string, string>> KeywordIds(string meta)
+    {
+        var list = new List<KeyValuePair<string, string>>();
+        if (string.IsNullOrEmpty(meta)) return list;
+        int at = meta.IndexOf("\"keywords\"", StringComparison.Ordinal);
+        if (at < 0) return list;
+        int start = meta.IndexOf('[', at);
+        int end = start < 0 ? -1 : meta.IndexOf(']', start);
+        if (start < 0 || end < 0) return list;
+        foreach (Match m in KeywordRe.Matches(meta.Substring(start, end - start + 1)))
+        {
+            string id = m.Groups[1].Value;
+            string action = m.Groups[2].Value;
+            list.Add(new KeyValuePair<string, string>(id, string.IsNullOrEmpty(action) ? id : action));
+        }
+        return list;
     }
 
     static string Escape(string s)

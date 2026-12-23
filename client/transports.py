@@ -46,6 +46,7 @@ class ChatReply:
     timings: Dict[str, Any] = field(default_factory=dict)
     elapsed: float = 0.0
     first_audio: float = 0.0  # 首帧音频到达耗时（秒）
+    keywords: list = field(default_factory=list)  # 命中的语音关键词（驱动游戏用）
 
 
 def no_icmp_reset(sock: socket.socket) -> None:
@@ -96,6 +97,21 @@ class _Collector:
         self.error: Optional[str] = None
         self.t0 = time.time()
         self.first_audio = 0.0
+        self.keywords: list = []
+
+    def _merge_keywords(self, items: object) -> None:
+        """合并服务端返回的关键词，按 (id, source) 去重。"""
+        if not isinstance(items, list):
+            return
+        seen = {(str(k.get("id")), str(k.get("source"))) for k in self.keywords}
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            key = (str(item.get("id")), str(item.get("source")))
+            if key in seen:
+                continue
+            seen.add(key)
+            self.keywords.append(item)
 
     def feed(self, meta: Dict[str, Any], payload: bytes = b"") -> None:
         kind = meta.get("type")
@@ -103,6 +119,7 @@ class _Collector:
             self.sample_rate = int(meta["audio_sample_rate"])
         if meta.get("timings"):
             self.timings.update(meta["timings"])
+        self._merge_keywords(meta.get("keywords"))
         if kind == "transcript":
             self.transcript = meta.get("transcript", "")
             if self.on_transcript:
@@ -148,6 +165,7 @@ class _Collector:
             timings=self.timings,
             elapsed=time.time() - self.t0,
             first_audio=self.first_audio,
+            keywords=list(self.keywords),
         )
 
 

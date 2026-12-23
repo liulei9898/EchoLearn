@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 
 from .config import AppConfig
+from .keywords import KeywordMatcher
 from .llm import ChatLLM
 from .model_crypto import cleanup as cleanup_models
 from .model_crypto import is_encrypted, prepare_model_path
@@ -77,6 +78,7 @@ class ChatResult:
     wav: bytes
     sample_rate: int
     timings: Dict[str, float] = field(default_factory=dict)
+    keywords: List[Dict[str, object]] = field(default_factory=list)
 
 
 class ConversationEngine:
@@ -86,6 +88,7 @@ class ConversationEngine:
         self.cfg = cfg
         self.stt = SpeechRecognizer(cfg.stt)
         self.tts = self._load_tts(cfg)
+        self.keywords = KeywordMatcher()  # assets/keywords.yaml：语音指令词
         # 加密模型（.elmm）先解密到临时文件，llama.cpp 只看到临时明文
         self.llm = ChatLLM(replace(cfg.llm, model_path=prepare_model_path(cfg.llm.model_path)))
         self._sessions: Dict[str, Dict[str, Any]] = {}
@@ -164,12 +167,17 @@ class ConversationEngine:
 
             reply, timings_llm = self._generate(sess, transcript)
             timings.update(timings_llm)
+            keywords = self.match_keywords(transcript, reply)
 
             t2 = time.perf_counter()
             wav, sr = self.tts.synthesize_wav(reply, voice)
             timings["tts"] = round(time.perf_counter() - t2, 3)
             timings["total"] = round(time.perf_counter() - t0, 3)
-            return ChatResult(session_id, transcript, reply, wav, sr, timings)
+            return ChatResult(session_id, transcript, reply, wav, sr, timings, keywords)
+
+    def match_keywords(self, transcript: str = "", reply: str = "") -> List[Dict[str, object]]:
+        """识别文本 + 回复文本里的关键词（用户说的优先，方便游戏侧先处理指令）。"""
+        return self.keywords.match_many({"user": transcript, "reply": reply})
 
     def _remember(self, sess: Dict[str, Any], user_text: str, reply: str) -> None:
         sess["history"].append({"role": "user", "content": user_text})
@@ -210,13 +218,15 @@ class ConversationEngine:
                 t0 = time.perf_counter()
                 reply, t = self._generate(sess, text)
                 timings.update(t)
+                keywords = self.match_keywords(text, reply)
                 if not tts:  # 只要文字：跳过语音合成，省掉整段 TTS 耗时
                     timings["total"] = round(time.perf_counter() - t0, 3)
-                    return ChatResult(session_id, text, reply, b"", self.tts.sample_rate, timings)
+                    return ChatResult(session_id, text, reply, b"", self.tts.sample_rate,
+                                      timings, keywords)
                 wav, sr = self.tts.synthesize_wav(reply, voice)
                 timings["tts"] = round(time.perf_counter() - t0 - t["llm"], 3)
                 timings["total"] = round(time.perf_counter() - t0, 3)
-                return ChatResult(session_id, text, reply, wav, sr, timings)
+                return ChatResult(session_id, text, reply, wav, sr, timings, keywords)
 
         loop = asyncio.get_running_loop()
         return await loop.run_in_executor(self._pool, _job)
@@ -327,10 +337,12 @@ class ConversationEngine:
                         timings["stt"] = round(time.perf_counter() - t0, 3)
                     else:
                         transcript = (text or "").strip()
-                    emit({"type": "transcript", "text": transcript})
+                    emit({"type": "transcript", "text": transcript,
+                          "keywords": self.keywords.match(transcript, "user")})
                     if not transcript:
                         timings["total"] = round(time.perf_counter() - t_start, 3)
-                        emit({"type": "done", "reply": "", "timings": timings, "sample_rate": self.tts.sample_rate})
+                        emit({"type": "done", "reply": "", "timings": timings,
+                              "sample_rate": self.tts.sample_rate, "keywords": []})
                         return
 
                     t1 = time.perf_counter()
@@ -338,7 +350,9 @@ class ConversationEngine:
                     timings["llm"] = round(time.perf_counter() - t1, 3)
                     self._remember(sess, transcript, reply)
                     sr = self.tts.sample_rate
-                    emit({"type": "reply", "text": reply, "sample_rate": sr, "timings": dict(timings)})
+                    reply_keywords = self.keywords.match(reply, "reply")
+                    emit({"type": "reply", "text": reply, "sample_rate": sr,
+                          "timings": dict(timings), "keywords": reply_keywords})
 
                     t2 = time.perf_counter()
                     segments = [s for s in self._split_segments(reply) if s.strip()]
@@ -354,7 +368,8 @@ class ConversationEngine:
                               "index": index})
                     timings["tts"] = round(time.perf_counter() - t2, 3)
                     timings["total"] = round(time.perf_counter() - t_start, 3)
-                    emit({"type": "done", "reply": reply, "timings": timings, "sample_rate": sr})
+                    emit({"type": "done", "reply": reply, "timings": timings, "sample_rate": sr,
+                          "keywords": self.keywords.match(transcript, "user") + reply_keywords})
             except Exception as exc:  # 交给调用方转成协议错误
                 emit({"type": "error", "error": str(exc)})
             finally:
@@ -517,6 +532,9 @@ class ConversationEngine:
             "tts": self.tts.info(),
             "voices": self.tts.voices(),
             "sessions": len(self._sessions),
+            "keywords": {"enabled": self.keywords.enabled,
+                         "count": len(self.keywords.keywords),
+                         "scan": sorted(self.keywords.scan)},
         }
 
     def close(self) -> None:

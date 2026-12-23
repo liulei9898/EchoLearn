@@ -39,6 +39,7 @@ public class EchoLearnHttpClient : MonoBehaviour
     public Action<string> OnTranscript;    // 识别结果
     public Action<string> OnReply;         // 回复文本
     public Action<string> OnError;
+    public Action<string, string> OnKeyword;  // 语音关键词 (id, action)，驱动游戏动作
 
     string BaseUrl { get { return "http://" + host + ":" + port; } }
 
@@ -186,6 +187,14 @@ public class EchoLearnHttpClient : MonoBehaviour
         }
         if (hasTranscript && OnTranscript != null) OnTranscript(resp.transcript);
         if (OnReply != null) OnReply(resp.reply);
+        if (resp.keywords != null && OnKeyword != null)
+        {
+            foreach (Keyword kw in resp.keywords)
+            {
+                if (kw == null || string.IsNullOrEmpty(kw.id)) continue;
+                OnKeyword(kw.id, string.IsNullOrEmpty(kw.action) ? kw.id : kw.action);
+            }
+        }
 
         if (enableTts && resp.audio != null && !string.IsNullOrEmpty(resp.audio.data_b64))
         {
@@ -275,6 +284,15 @@ public class EchoLearnHttpClient : MonoBehaviour
     }
 
     [Serializable]
+    public class Keyword
+    {
+        public string id;
+        public string action;
+        public string name;
+        public string source;
+    }
+
+    [Serializable]
     public class ChatResponse
     {
         public string status;
@@ -282,6 +300,7 @@ public class EchoLearnHttpClient : MonoBehaviour
         public string transcript;
         public string reply;
         public string error;
+        public Keyword[] keywords;
         public AudioPayload audio;
     }
 }

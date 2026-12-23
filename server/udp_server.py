@@ -172,11 +172,13 @@ class _UdpProtocol(asyncio.DatagramProtocol):
             ):
                 kind = ev["type"]
                 if kind == "transcript":
-                    self._send_meta(addr, txid, {"type": "transcript", "transcript": ev["text"]}, UDP_RESP_META)
+                    self._send_meta(addr, txid, {"type": "transcript", "transcript": ev["text"],
+                                                 "keywords": ev.get("keywords", [])}, UDP_RESP_META)
                 elif kind == "reply":
                     self._send_meta(addr, txid, {
                         "type": "reply", "reply": ev["text"], "format": "pcm16",
                         "sample_rate": ev["sample_rate"], "timings": ev.get("timings", {}),
+                        "keywords": ev.get("keywords", []),
                     }, UDP_RESP_META)
                 elif kind == "sentence":
                     self._send_meta(addr, txid, {
@@ -198,6 +200,7 @@ class _UdpProtocol(asyncio.DatagramProtocol):
                         "type": "end", "status": "ok", "session_id": session_id,
                         "reply": ev.get("reply", ""), "timings": ev.get("timings", {}),
                         "sample_rate": ev.get("sample_rate", 0), "audio_chunks": seq,
+                        "keywords": ev.get("keywords", []),
                     }, UDP_RESP_META)
                     self._sendto(udp_pack(UDP_RESP_END, txid), addr)
                 elif kind == "error":
@@ -297,6 +300,7 @@ class _UdpProtocol(asyncio.DatagramProtocol):
             "session_id": result.session_id,
             "transcript": result.transcript,
             "reply": result.reply,
+            "keywords": result.keywords,
             "audio_format": "wav",
             "audio_sample_rate": result.sample_rate,
             "audio_bytes": len(result.wav),

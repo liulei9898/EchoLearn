@@ -62,6 +62,58 @@ TCP/UDP 错误帧为 `{"type":"error","status":"error","error":"..."}`。
 选择结果记录在 `settings.json`（`llm_model_id` / `llm_model_path` / `tts_engine`），服务端界面下次启动沿用。
 运行期切换会重新载入模型（对话模型约几秒，CosyVoice2 约 10 秒），期间请求会排队等待；`/health` 的 `llm.model` / `tts.engine` 会显示当前实际生效的模型。
 
+### 1.5 语音指令关键词（驱动 Unity / 游戏）
+
+服务端在识别文本（以及可选的模型回复）里做关键词匹配，命中结果随对话一起返回，
+Unity 拿到 `keywords` 就能触发开灯、跳舞、放音乐等动作。词表在 `assets/keywords.yaml`
+（`id` / `action` / `name` / `aliases`，可中英混写，忽略大小写与空格），改完重启服务生效；
+`/health` 里的 `info.keywords` 会显示开关与词条数量。
+
+返回结构（数组，按配置顺序，用户说的排在回复前）：
+
+| 字段 | 说明 |
+|---|---|
+| `id` | 关键词唯一标识 |
+| `action` | 动作名（缺省等于 `id`），Unity 侧映射动画/事件 |
+| `name` | 中文显示名（客户端提示用） |
+| `word` | 实际命中的词 |
+| `source` | `user`=用户说的；`reply`=模型回复里出现的 |
+| `start` / `end` | 在归一化文本中的位置（全半角、大小写、空格已归一） |
+
+出现位置：
+
+- 一次性 JSON：顶层 `keywords`；`binary=1` 时放在响应头 `X-Keywords`（JSON 字符串）。
+- 流式帧：`transcript` 帧带用户侧命中，`reply` 帧带回复侧命中，`end` 帧带全部（已去重）。
+- TCP / UDP 同理（UDP 在 META 帧里）。
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/chat/text \
+     -H "Content-Type: application/json" \
+     -d '{"session_id":"u1","text":"帮我把灯打开，然后跳一下","tts":false}'
+```
+
+```json
+{"status": "ok", "reply": "好的，灯已经打开啦……",
+ "keywords": [
+   {"id": "light_on", "action": "light_on", "name": "开灯", "word": "把灯打开",
+    "source": "user", "start": 3, "end": 7},
+   {"id": "jump", "action": "jump", "name": "跳一下", "word": "跳一下",
+    "source": "user", "start": 8, "end": 11}
+ ]}
+```
+
+Unity 用法（`unity/EchoLearnTcpClient.cs` 已内置解析）：
+
+```csharp
+client.OnKeyword += (id, action) => {
+    switch (action) {
+        case "light_on":  lamp.SetActive(true);  break;
+        case "jump":      animator.SetTrigger("Jump"); break;
+        case "dance":     animator.SetTrigger("Dance"); break;
+    }
+};
+```
+
 ---
 
 ## 2. HTTP 接口

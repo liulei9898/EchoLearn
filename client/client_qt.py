@@ -1360,6 +1360,12 @@ class MainWindow(QMainWindow):
             meta = (meta + " · " + T("client.meta_first_audio", seconds=f"{self._first_audio_at:.2f}")).strip(" ·")
         if reply.elapsed:
             meta = (meta + " · " + T("client.meta_elapsed", seconds=f"{reply.elapsed:.2f}")).strip(" ·")
+        hits = getattr(reply, "keywords", None) or []
+        if hits:
+            labels = ", ".join(dict.fromkeys(
+                str(h.get("id") or h.get("action")) for h in hits if isinstance(h, dict)))
+            if labels:
+                meta = (meta + " · " + T("client.keywords") + ": " + labels).strip(" ·")
         if self._bot_streamed:
             self._append_meta(meta)
         else:

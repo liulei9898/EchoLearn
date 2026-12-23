@@ -1918,5 +1918,15 @@
     "Modelo de voz cambiado: {name}",
     "Modèle vocal changé : {name}",
     "Sprachmodell gewechselt: {name}"
+  ],
+  "client.keywords": [
+    "关键词",
+    "關鍵詞",
+    "Keywords",
+    "キーワード",
+    "키워드",
+    "Palabras clave",
+    "Mots-clés",
+    "Schlüsselwörter"
   ]
 }

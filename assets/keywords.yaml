@@ -1,0 +1,55 @@
+# ============================================================
+#  语音关键词（语音指令）配置
+#  服务端在语音识别文本里做子串匹配，命中的关键词随对话结果返回，
+#  Unity / 客户端据此驱动游戏动作（开灯、跳舞、放音乐……）。
+#
+#  字段说明：
+#    enabled  总开关
+#    scan     扫描范围：user=识别出的用户语音/文字，reply=模型回复
+#    id       关键词唯一标识（返回给客户端）
+#    action   动作名（Unity 侧映射用，留空则等于 id）
+#    name     中文显示名（客户端提示用）
+#    aliases  同义词/多语言写法，匹配时忽略大小写与空格
+# ============================================================
+enabled: true
+scan:
+  - user
+  - reply
+
+keywords:
+  - id: light_on
+    name: 开灯
+    action: light_on
+    aliases: ["开灯", "打开灯", "把灯打开", "开一下灯", "turn on the light",
+              "turn the lights on", "turn on lights"]
+
+  - id: light_off
+    name: 关灯
+    action: light_off
+    aliases: ["关灯", "关闭灯", "把灯关掉", "关一下灯", "turn off the light",
+              "turn the lights off", "turn off lights"]
+
+  - id: jump
+    name: 跳一下
+    action: jump
+    aliases: ["跳一下", "跳一跳", "蹦一下", "jump", "jump once"]
+
+  - id: dance
+    name: 跳舞
+    action: dance
+    aliases: ["跳舞", "跳个舞", "来段舞", "dance"]
+
+  - id: music_play
+    name: 放音乐
+    action: music_play
+    aliases: ["放音乐", "播放音乐", "来首歌", "放首歌", "play music", "play a song"]
+
+  - id: music_stop
+    name: 停止音乐
+    action: music_stop
+    aliases: ["停止音乐", "关掉音乐", "别放了", "stop music", "stop the music"]
+
+  - id: wave
+    name: 打招呼
+    action: wave
+    aliases: ["挥挥手", "打个招呼", "打个招呼吧", "wave", "wave hello"]
