@@ -19,6 +19,7 @@ EchoLearn ist ein Desktop-Sprachassistent für einen einzelnen Windows-PC: **PyQ
 - **6 Zero-Shot-Stimmen**: 5–20 s Referenzaudio in `assets/voices/voices.yaml` ablegen und eine Stimme ergänzen.
 - **Hell / Dunkel** in Server und Client, Oberfläche in **8 Sprachen** (zh-CN, zh-TW, en, ja, ko, es, fr, de).
 - **Modellverwaltung**: empfohlene GGUF-Liste, Downloads mit Wiederaufnahme (Spiegel zuerst) und Umschalten per Klick.
+- **Modellwechsel im Client**: Dialogmodell und Sprachmodell (CosyVoice2 / Piper) direkt in der Client-Leiste umschalten und vergleichen.
 - **Server-Extras**: Text-/Sprach-Selbsttest, Live-Log, Tray-Minimierung, automatischer Dienststart, gemerkte Einstellungen.
 - **Unity-ready**: C#-Referenzclients in [`unity/`](unity).
 

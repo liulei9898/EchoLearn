@@ -19,6 +19,7 @@ EchoLearn is a desktop voice assistant you can run on a single Windows machine. 
 - **6 zero-shot voices** — drop a 5–20 s reference clip into `assets/voices/voices.yaml` to add your own.
 - **Light / dark themes** on both server and client, **8 UI languages** (zh-CN, zh-TW, en, ja, ko, es, fr, de).
 - **Model manager** — recommended GGUF models with resume-capable downloads (HuggingFace mirror first), one-click switching.
+- **Model switch from the client** — pick the chat model (GGUF) and the speech model (CosyVoice2 / Piper) in the client toolbar and A/B test them without touching the server.
 - **Server extras** — built-in text/voice self-test, live log, tray minimization, auto-start, remembered settings.
 - **Unity ready** — reference C# clients in [`unity/`](unity).
 

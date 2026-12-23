@@ -12,8 +12,10 @@ from .config import ServerConfig
 from .engine import ConversationEngine
 from .protocol import (
     UDP_CHUNK_SIZE,
+    UDP_REQ_APPLY,
     UDP_REQ_CHUNK,
     UDP_REQ_END,
+    UDP_REQ_MODELS,
     UDP_REQ_START,
     UDP_REQ_TEXT,
     UDP_REQ_TTS,
@@ -26,6 +28,7 @@ from .protocol import (
     udp_pack,
     udp_parse_meta,
 )
+from shared.settings import set_setting
 
 log = logging.getLogger("server.udp")
 
@@ -132,6 +135,11 @@ class _UdpProtocol(asyncio.DatagramProtocol):
             self._spawn(self._handle_tts(addr, txid, text, voice))
         elif ptype == UDP_REQ_VOICES:
             self._spawn(self._handle_voices(addr, txid))
+        elif ptype == UDP_REQ_MODELS:
+            self._spawn(self._handle_models(addr, txid))
+        elif ptype == UDP_REQ_APPLY:
+            kind, value = _parse_text_body(body)
+            self._spawn(self._handle_apply(addr, txid, kind, value))
 
     def _cleanup(self, now: float) -> None:
         for k in [k for k, v in self.pending.items() if now - v["t0"] > 120]:
@@ -222,6 +230,40 @@ class _UdpProtocol(asyncio.DatagramProtocol):
         self._send_meta(addr, txid, {
             "status": "ok", "cmd": "voices", "default": default, "voices": items,
         }, UDP_RESP_META)
+
+    async def _handle_models(self, addr, txid: int) -> None:
+        """可用模型清单：对话模型 + 语音模型。"""
+        self._send_meta(addr, txid, {
+            "status": "ok", "cmd": "models", **self.engine.models_catalog(),
+        }, UDP_RESP_META)
+
+    async def _handle_apply(self, addr, txid: int, kind: str, value: Optional[str]) -> None:
+        """切换模型：kind=llm 时 value 是清单 id，kind=tts 时是引擎 id。"""
+        kind = (kind or "").strip().lower()
+        value = (value or "").strip()
+        try:
+            if kind == "llm":
+                from .models_registry import find_entry, local_model_path, set_active_model
+
+                entry = find_entry(value) if value else None
+                path = local_model_path(entry) if entry else value
+                if not path:
+                    raise ValueError(f"模型未下载: {value}")
+                info = await self.engine.switch_llm(path)
+                if entry is not None:
+                    set_active_model(entry)
+            elif kind == "tts":
+                info = await self.engine.switch_tts(value)
+                set_setting("tts_engine", value.lower())
+            else:
+                raise ValueError(f"未知模型类型: {kind}")
+        except Exception as exc:
+            log.exception("UDP 切换模型失败")
+            self._send_meta(addr, txid, {"type": "error", "status": "error", "cmd": "apply_model",
+                                         "kind": kind, "error": str(exc)}, UDP_RESP_ERROR)
+            return
+        self._send_meta(addr, txid, {"status": "ok", "cmd": "apply_model", "kind": kind,
+                                     "info": info}, UDP_RESP_META)
 
     async def _handle_tts(self, addr, txid: int, text: str, voice: Optional[str] = None) -> None:
         """纯文本转语音：只回传 WAV 分片，不做识别、不经过大模型。"""

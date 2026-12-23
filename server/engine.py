@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import asyncio
+import gc
 import io
 import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import numpy as np
@@ -47,6 +49,24 @@ def decode_audio(data: bytes, sample_rate: int = SAMPLE_RATE) -> np.ndarray:
     return _resample(pcm, sample_rate, SAMPLE_RATE)
 
 
+def _release_tts(tts) -> None:  # noqa: ANN001
+    """释放语音模型占用的显存（CosyVoice 是 torch 模型，换引擎前必须主动清理）。"""
+    if tts is None:
+        return
+    try:
+        tts.model = None  # type: ignore[attr-defined]
+    except Exception:
+        pass
+    gc.collect()
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+    except Exception:
+        pass
+
+
 @dataclass
 class ChatResult:
     session_id: str
@@ -77,15 +97,22 @@ class ConversationEngine:
         """按配置选择 TTS 引擎；CosyVoice2 不可用时自动回退 Piper。"""
         if cfg.tts.engine.lower() == "cosyvoice2":
             try:
-                from .tts_cosyvoice import CosyVoiceSynthesizer
-
-                return CosyVoiceSynthesizer(cfg.tts)
+                return self._make_tts(cfg.tts)
             except Exception as exc:
                 import traceback
 
                 print(f"[tts] CosyVoice2 加载失败（{exc}），回退 Piper", flush=True)
                 traceback.print_exc()
         return SpeechSynthesizer(cfg.tts)
+
+    @staticmethod
+    def _make_tts(tts_cfg):  # noqa: ANN001, ANN205
+        """按配置创建 TTS 引擎（加载失败直接抛异常，由调用方决定是否回退）。"""
+        if str(tts_cfg.engine).lower() == "cosyvoice2":
+            from .tts_cosyvoice import CosyVoiceSynthesizer
+
+            return CosyVoiceSynthesizer(tts_cfg)
+        return SpeechSynthesizer(tts_cfg)
 
     def _warmup(self) -> None:
         t0 = time.perf_counter()
@@ -365,9 +392,120 @@ class ConversationEngine:
             else:
                 break
 
+    # ------------------------------------------------------------------
+    # 模型清单 / 热切换（客户端与服务端界面的下拉菜单都走这里）
+    # ------------------------------------------------------------------
+    def current_tts_engine(self) -> str:
+        """当前实际生效的语音模型：cosyvoice2 / piper。"""
+        return "cosyvoice2" if self.tts.info().get("engine") == "cosyvoice2" else "piper"
+
+    def tts_models(self) -> List[Dict[str, object]]:
+        """可选语音模型（TTS 引擎）清单，附带本地是否就绪。"""
+        cur = self.current_tts_engine()
+        cosy_ready = (Path(self.cfg.tts.cosyvoice_dir) / "cosyvoice").exists() and \
+            Path(self.cfg.tts.cosyvoice_model).exists()
+        piper_ready = Path(self.cfg.tts.voice_model).exists()
+        return [
+            {"id": "cosyvoice2", "name": "CosyVoice2-0.5B", "ready": cosy_ready,
+             "active": cur == "cosyvoice2"},
+            {"id": "piper", "name": "Piper", "ready": piper_ready, "active": cur == "piper"},
+        ]
+
+    def llm_models(self) -> List[Dict[str, object]]:
+        """推荐对话模型清单（已下载的 ready=True），当前加载的标记 active。"""
+        from .models_registry import load_catalog, local_model_path
+
+        active = Path(self.cfg.llm.model_path)
+        try:
+            active_key = str(active.resolve()).lower()
+        except OSError:
+            active_key = str(active).lower()
+        items: List[Dict[str, object]] = []
+        for entry in load_catalog()[0]:
+            path = local_model_path(entry)
+            key = ""
+            if path:
+                try:
+                    key = str(Path(path).resolve()).lower()
+                except OSError:
+                    key = path.lower()
+            items.append({
+                "id": entry.id, "name": entry.name, "path": path, "params": entry.params,
+                "quant": entry.quant, "size_gb": entry.size_gb, "ready": bool(path),
+                "active": bool(path) and key == active_key,
+            })
+        if not any(i["active"] for i in items) and active.exists():
+            # 配置文件指定或手工放进 models/ 的自定义 GGUF
+            items.insert(0, {
+                "id": "", "name": active.name, "path": str(active), "params": "", "quant": "",
+                "size_gb": round(active.stat().st_size / 1024 ** 3, 2), "ready": True, "active": True,
+            })
+        return items
+
+    def models_catalog(self) -> Dict[str, object]:
+        return {"llm": self.llm_models(), "tts": self.tts_models()}
+
+    async def switch_llm(self, path: str) -> Dict[str, object]:
+        """切换对话大模型（运行期重载 llama.cpp，会短暂占用显存）。"""
+        path = str(Path(path))
+        if not Path(path).exists():
+            raise FileNotFoundError(f"模型文件不存在: {path}")
+        loop = asyncio.get_running_loop()
+        # 复用推理线程池：max_workers=1，天然保证切换与推理不会并发
+        return await loop.run_in_executor(self._pool, self._swap_llm, path)
+
+    def _swap_llm(self, path: str) -> Dict[str, object]:
+        old_path, old_llm = self.cfg.llm.model_path, self.llm
+        if hasattr(old_llm, "close"):
+            try:
+                old_llm.close()  # 先还显存，否则 8GB 机器叠两个模型会 OOM
+            except Exception:
+                pass
+        try:
+            self.llm = ChatLLM(replace(self.cfg.llm, model_path=path))
+        except Exception:
+            self.cfg.llm.model_path = old_path
+            try:  # 新模型不可用：尽量恢复原模型，服务不至于彻底瘫掉
+                self.llm = ChatLLM(self.cfg.llm)
+            except Exception:
+                pass
+            raise
+        self.cfg.llm.model_path = path
+        print(f"[llm] 已切换模型: {path}", flush=True)
+        return self.llm.info()
+
+    async def switch_tts(self, engine_id: str) -> Dict[str, object]:
+        """切换语音模型（cosyvoice2 / piper），运行期重载。"""
+        engine_id = str(engine_id or "").strip().lower()
+        if engine_id not in ("cosyvoice2", "piper"):
+            raise ValueError(f"未知语音模型: {engine_id}")
+        if engine_id == self.current_tts_engine():
+            return self.tts.info()
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(self._pool, self._swap_tts, engine_id)
+
+    def _swap_tts(self, engine_id: str) -> Dict[str, object]:
+        old_engine = self.cfg.tts.engine
+        _release_tts(self.tts)
+        try:
+            new = self._make_tts(replace(self.cfg.tts, engine=engine_id))
+        except Exception:
+            self.cfg.tts.engine = old_engine
+            try:  # 回滚到原引擎
+                self.tts = self._make_tts(replace(self.cfg.tts, engine=old_engine))
+            except Exception:
+                pass
+            raise
+        self.tts = new
+        self.cfg.tts.engine = engine_id
+        print(f"[tts] 已切换语音模型: {engine_id}", flush=True)
+        return self.tts.info()
+
     def info(self) -> Dict[str, Any]:
+        llm_info = dict(self.llm.info())
+        llm_info["path"] = self.cfg.llm.model_path
         return {
-            "llm": self.llm.info(),
+            "llm": llm_info,
             "stt": self.stt.info(),
             "tts": self.tts.info(),
             "voices": self.tts.voices(),

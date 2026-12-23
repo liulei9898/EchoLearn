@@ -19,6 +19,7 @@ EchoLearn est un assistant vocal de bureau qui tient sur un seul PC Windows : **
 - **6 voix zero-shot** : ajoutez un extrait de 5 à 20 s dans `assets/voices/voices.yaml` pour créer une voix.
 - **Thèmes clair / sombre** côté serveur et client, interface en **8 langues** (zh-CN, zh-TW, en, ja, ko, es, fr, de).
 - **Gestionnaire de modèles** : catalogue GGUF recommandé, téléchargement avec reprise (miroir d'abord) et bascule en un clic.
+- **Changement de modèles depuis le client** : choisissez le modèle de dialogue et le modèle vocal (CosyVoice2 / Piper) dans la barre du client pour comparer, sans toucher au serveur.
 - **Côté serveur** : autotest texte/voix, journal en direct, réduction dans la zone de notification, démarrage automatique du service, mémorisation des réglages.
 - **Prêt pour Unity** : clients C# de référence dans [`unity/`](unity).
 

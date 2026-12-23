@@ -12,7 +12,9 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from .config import ServerConfig
 from .engine import ConversationEngine
+from .models_registry import find_entry, local_model_path, set_active_model
 from .protocol import encode_frame
+from shared.settings import set_setting
 
 log = logging.getLogger("server.http")
 
@@ -102,6 +104,43 @@ def create_app(engine: ConversationEngine, cfg: ServerConfig) -> FastAPI:
     async def reset(session_id: str) -> Dict[str, Any]:
         engine.reset_session(session_id)
         return {"status": "ok", "session_id": session_id}
+
+    @app.get("/api/v1/models")
+    async def models() -> Dict[str, Any]:
+        """可用模型清单：对话模型（GGUF）与语音模型（TTS 引擎），供客户端下拉菜单测试。"""
+        return {"status": "ok", **engine.models_catalog()}
+
+    @app.post("/api/v1/models/llm")
+    async def switch_llm(payload: Dict[str, Any]) -> Response:
+        """切换对话大模型：body 传清单 id（{"id":"qwen2.5-3b-instruct-q4km"}）或任意路径。"""
+        ident = str(payload.get("id") or "").strip()
+        path = str(payload.get("path") or "").strip()
+        entry = find_entry(ident) if ident else None
+        if entry is not None:
+            path = local_model_path(entry)
+        if not path:
+            return JSONResponse({"status": "error", "error": f"模型未下载: {ident or path}"},
+                                status_code=400)
+        try:
+            info = await engine.switch_llm(path)
+        except Exception as exc:
+            log.exception("切换对话模型失败")
+            return JSONResponse({"status": "error", "error": str(exc)}, status_code=500)
+        if entry is not None:
+            set_active_model(entry)
+        return {"status": "ok", "info": info}
+
+    @app.post("/api/v1/models/tts")
+    async def switch_tts(payload: Dict[str, Any]) -> Response:
+        """切换语音模型：body 传 {"id":"cosyvoice2"} 或 {"id":"piper"}。"""
+        ident = str(payload.get("id") or "").strip().lower()
+        try:
+            info = await engine.switch_tts(ident)
+        except Exception as exc:
+            log.exception("切换语音模型失败")
+            return JSONResponse({"status": "error", "error": str(exc)}, status_code=400)
+        set_setting("tts_engine", ident)
+        return {"status": "ok", "info": info}
 
     @app.post("/api/v1/chat")
     async def chat(request: Request) -> Response:

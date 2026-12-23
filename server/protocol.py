@@ -36,6 +36,8 @@ UDP_REQ_TEXT = 8      # 后续: 文本长度(2B) + UTF-8 文本（纯文本对�
 UDP_REQ_TTS = 9       # 后续: 文本长度(2B) + UTF-8 文本（纯文本转语音导出，响应为 WAV 分片）
                       #       可选尾部: 人声长度(2B) + UTF-8 人声 id
 UDP_REQ_VOICES = 10   # 无业务字段：查询可用人声，响应 META 带 voices 列表
+UDP_REQ_MODELS = 11   # 无业务字段：查询可用模型（对话模型 + 语音模型）
+UDP_REQ_APPLY = 12    # 业务字段同 8：kind_len + kind("llm"/"tts") + value_len + 值
 
 UDP_CHUNK_SIZE = 1100  # 单个数据报负载大小，保证低于局域网 MTU
 

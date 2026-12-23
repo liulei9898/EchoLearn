@@ -57,6 +57,13 @@ class TcpVoiceServer:
                     self.engine.reset_session(meta.get("session_id", str(peer)))
                     await self._send(writer, {"status": "ok", "cmd": "reset"})
                     continue
+                if meta.get("cmd") == "models":
+                    await self._send(writer, {"status": "ok", "cmd": "models",
+                                              **self.engine.models_catalog()})
+                    continue
+                if meta.get("cmd") == "apply_model":
+                    await self._apply_model(writer, meta)
+                    continue
 
                 await self._process(writer, meta, payload, str(peer))
         except (ConnectionResetError, ConnectionAbortedError):
@@ -68,6 +75,34 @@ class TcpVoiceServer:
                 await writer.wait_closed()
             except Exception:
                 pass
+
+    async def _apply_model(self, writer: asyncio.StreamWriter, meta: dict) -> None:
+        """运行期切换模型：{"cmd":"apply_model","kind":"llm","id":"..."} / {"kind":"tts","id":"piper"}。"""
+        from .models_registry import find_entry, local_model_path, set_active_model
+        from shared.settings import set_setting
+
+        kind = str(meta.get("kind") or "").strip().lower()
+        ident = str(meta.get("id") or "").strip()
+        try:
+            if kind == "llm":
+                entry = find_entry(ident) if ident else None
+                path = local_model_path(entry) if entry else ident
+                if not path:
+                    raise ValueError(f"模型未下载: {ident}")
+                info = await self.engine.switch_llm(path)
+                if entry is not None:
+                    set_active_model(entry)
+            elif kind == "tts":
+                info = await self.engine.switch_tts(ident)
+                set_setting("tts_engine", ident.lower())
+            else:
+                raise ValueError(f"未知模型类型: {kind}")
+        except Exception as exc:
+            log.exception("切换模型失败")
+            await self._send(writer, {"status": "error", "cmd": "apply_model", "kind": kind,
+                                      "error": str(exc)})
+            return
+        await self._send(writer, {"status": "ok", "cmd": "apply_model", "kind": kind, "info": info})
 
     async def _process(self, writer: asyncio.StreamWriter, meta: dict, payload: bytes, peer: str) -> None:
         session_id = str(meta.get("session_id") or peer)

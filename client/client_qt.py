@@ -447,6 +447,63 @@ class VoicesWorker(QThread):
                     pass
 
 
+class ModelsWorker(QThread):
+    """拉取服务端可用模型清单（对话模型 + 语音模型）。"""
+
+    done = pyqtSignal(object)
+    failed = pyqtSignal(str)
+
+    def __init__(self, protocol: str, host: str, port: int):
+        super().__init__()
+        self.protocol, self.host, self.port = protocol, host, port
+
+    def run(self) -> None:
+        transport = None
+        try:
+            transport = make_transport(self.protocol, self.host, self.port)
+            self.done.emit(transport.models())
+        except Exception as exc:
+            self.failed.emit(str(exc))
+        finally:
+            if transport is not None and hasattr(transport, "close"):
+                try:
+                    transport.close()
+                except Exception:
+                    pass
+
+
+class ApplyModelWorker(QThread):
+    """切换服务端模型（大模型要重新载入，放后台线程避免界面卡住）。"""
+
+    done = pyqtSignal(object)
+    failed = pyqtSignal(str)
+
+    def __init__(self, protocol: str, host: str, port: int, kind: str, value: str, name: str = ""):
+        super().__init__()
+        self.protocol, self.host, self.port = protocol, host, port
+        self.kind, self.value, self.name = kind, value, name
+
+    def run(self) -> None:
+        transport = None
+        try:
+            transport = make_transport(self.protocol, self.host, self.port)
+            result = transport.apply_model(self.kind, self.value)
+            if not isinstance(result, dict) or result.get("status") == "error":
+                message = (result or {}).get("error") if isinstance(result, dict) else ""
+                self.failed.emit(str(message or "切换模型失败"))
+                return
+            self.done.emit({"kind": self.kind, "value": self.value,
+                            "name": self.name or self.value, "result": result})
+        except Exception as exc:
+            self.failed.emit(str(exc))
+        finally:
+            if transport is not None and hasattr(transport, "close"):
+                try:
+                    transport.close()
+                except Exception:
+                    pass
+
+
 class TtsDialog(QDialog):
     """文本转语音导出：输入文字 -> 服务端合成 -> 试听 / 保存 WAV。"""
 
@@ -630,11 +687,18 @@ class MainWindow(QMainWindow):
         self._bot_streamed = False
         self._voices_busy = False
         self.voices_worker: VoicesWorker | None = None
+        self._models_busy = False
+        self.models_worker: ModelsWorker | None = None
+        self.apply_worker: ApplyModelWorker | None = None
+        self._applying = False
+        self._llm_items: list = []   # 对话模型清单（服务端返回）
+        self._tts_items: list = []   # 语音模型清单（CosyVoice2 / Piper）
         self._build_ui()
         self._refresh_devices()
         self._update_port()
         self._append_system(T("client.session_created", sid=self.session_id))
         QTimer.singleShot(800, self._fetch_voices)
+        QTimer.singleShot(900, self._fetch_models)
 
         self.level_timer = QTimer(self)
         self.level_timer.setInterval(60)
@@ -797,6 +861,27 @@ class MainWindow(QMainWindow):
         grid.addWidget(QLabel(T("client.voice")), 2, 0)
         grid.addWidget(self.voice_combo, 2, 1, 1, 3)
         grid.addWidget(self.btn_voice, 2, 4)
+
+        # 对话模型 / 语音模型（直接切换服务端正在加载的模型，便于对比测试）
+        self.llm_combo = QComboBox()
+        self.llm_combo.setMinimumWidth(200)
+        self.llm_combo.setToolTip(T("client.llm_model_tip"))
+        self.llm_combo.currentIndexChanged.connect(self._on_llm_changed)
+        self.btn_models = QPushButton(T("client.models_refresh"))
+        self.btn_models.setIcon(self.style().standardIcon(QStyle.SP_BrowserReload))
+        self.btn_models.setToolTip(T("client.models_refresh"))
+        self.btn_models.clicked.connect(self._fetch_models)
+        grid.addWidget(QLabel(T("client.llm_model")), 3, 0)
+        grid.addWidget(self.llm_combo, 3, 1, 1, 3)
+        grid.addWidget(self.btn_models, 3, 4)
+
+        self.tts_combo = QComboBox()
+        self.tts_combo.setMinimumWidth(200)
+        self.tts_combo.setToolTip(T("client.tts_model_tip"))
+        self.tts_combo.currentIndexChanged.connect(self._on_tts_changed)
+        grid.addWidget(QLabel(T("client.tts_model")), 4, 0)
+        grid.addWidget(self.tts_combo, 4, 1, 1, 4)
+
         grid.setColumnStretch(3, 1)
         grid.setColumnMinimumWidth(1, 180)
         outer.addWidget(card)
@@ -913,6 +998,112 @@ class MainWindow(QMainWindow):
     def _on_voices_finished(self) -> None:
         self._voices_busy = False
 
+    # ------------------------------------------------------------------ 模型下拉
+    def _fetch_models(self) -> None:
+        """从服务端拉取可用模型（对话模型 + 语音模型），失败时保持原列表。"""
+        if self._models_busy:
+            return
+        self._models_busy = True
+        self.models_worker = ModelsWorker(
+            self.proto_combo.currentText().lower(),
+            self.host_edit.text().strip(),
+            self.port_spin.value(),
+        )
+        self.models_worker.done.connect(self._fill_models)
+        self.models_worker.failed.connect(self._on_models_failed)
+        self.models_worker.start()
+
+    def _on_models_failed(self, _message: str) -> None:
+        self._models_busy = False
+
+    def _fill_models(self, payload: object) -> None:
+        self._models_busy = False
+        if not isinstance(payload, dict) or payload.get("status") == "error":
+            return
+        self._llm_items = list(payload.get("llm") or [])
+        self._tts_items = list(payload.get("tts") or [])
+        self._fill_model_combo(self.llm_combo, self._llm_items)
+        self._fill_model_combo(self.tts_combo, self._tts_items)
+        self._fetch_voices()  # 语音模型变化会影响人声列表
+
+    @staticmethod
+    def _fill_model_combo(combo: QComboBox, items: list) -> None:
+        """填充模型下拉：显示服务端清单，当前生效项设为选中，未下载项加后缀。"""
+        active = next((str(i.get("id") or "") for i in items if i.get("active")), "")
+        combo.blockSignals(True)
+        combo.clear()
+        for item in items:
+            name = str(item.get("name") or item.get("id") or "")
+            if not item.get("ready", True):
+                name += T("client.model_not_ready_mark")
+            combo.addItem(name, str(item.get("id") or ""))
+        idx = combo.findData(active) if active else -1
+        if idx >= 0:
+            combo.setCurrentIndex(idx)
+        combo.blockSignals(False)
+
+    def _on_llm_changed(self, _index: int) -> None:
+        self._request_model_apply("llm")
+
+    def _on_tts_changed(self, _index: int) -> None:
+        self._request_model_apply("tts")
+
+    def _request_model_apply(self, kind: str) -> None:
+        """把下拉选择同步到服务端（运行期重载模型）。"""
+        if self._applying or self.busy:
+            return
+        items = self._llm_items if kind == "llm" else self._tts_items
+        combo = self.llm_combo if kind == "llm" else self.tts_combo
+        value = str(combo.currentData() or "")
+        if not value:
+            return
+        item = next((i for i in items if str(i.get("id") or "") == value), None)
+        name = str((item or {}).get("name") or value)
+        if item is not None and not item.get("ready", True):
+            QMessageBox.warning(self, T("common.hint"), T("client.model_not_ready", name=name))
+            self._restore_active(kind)
+            return
+        if item is not None and item.get("active"):
+            return  # 已经是服务端当前模型
+        self._applying = True
+        self.status.setText(T("client.model_switching", name=name))
+        self.apply_worker = ApplyModelWorker(
+            self.proto_combo.currentText().lower(),
+            self.host_edit.text().strip(),
+            self.port_spin.value(),
+            kind, value, name,
+        )
+        self.apply_worker.done.connect(self._on_model_applied)
+        self.apply_worker.failed.connect(self._on_model_apply_failed)
+        self.apply_worker.start()
+
+    def _restore_active(self, kind: str) -> None:
+        """把下拉回退到服务端当前生效项（选择未下载/切换失败时用）。"""
+        items = self._llm_items if kind == "llm" else self._tts_items
+        combo = self.llm_combo if kind == "llm" else self.tts_combo
+        active = next((str(i.get("id") or "") for i in items if i.get("active")), "")
+        idx = combo.findData(active) if active else -1
+        if idx >= 0:
+            combo.blockSignals(True)
+            combo.setCurrentIndex(idx)
+            combo.blockSignals(False)
+
+    def _on_model_applied(self, payload: object) -> None:
+        self._applying = False
+        if not isinstance(payload, dict):
+            return
+        self.status.setText(T("client.model_switched", name=str(payload.get("name") or "")))
+        if payload.get("kind") == "tts":
+            self._fetch_voices()  # 换引擎后人声清单会变
+        self._fetch_models()
+
+    def _on_model_apply_failed(self, message: str) -> None:
+        self._applying = False
+        self.status.setText(T("client.status_fail"))
+        title, hint = self._friendly_error(message)
+        QMessageBox.warning(self, title, hint)
+        self._fetch_models()
+
     def _refresh_devices(self) -> None:
         self.device_combo.clear()
         try:
@@ -930,7 +1121,8 @@ class MainWindow(QMainWindow):
 
     def _set_busy(self, busy: bool, text: str = "") -> None:
         self.busy = busy
-        for w in (self.btn_talk, self.btn_file, self.btn_send_text, self.btn_test, self.text_edit):
+        for w in (self.btn_talk, self.btn_file, self.btn_send_text, self.btn_test, self.text_edit,
+                  self.voice_combo, self.llm_combo, self.tts_combo, self.btn_models, self.btn_voice):
             w.setEnabled(not busy)
         if busy:
             self.status.setText(text or T("client.processing"))
@@ -1077,6 +1269,7 @@ class MainWindow(QMainWindow):
         self.status_dot.setStyleSheet(self._dot_style("ok"))
         self.status.setText(T("client.conn_ok") + detail)
         self._fetch_voices()
+        self._fetch_models()
 
     def _send_audio(self, audio: bytes) -> None:
         if self.busy:
@@ -1279,6 +1472,9 @@ class MainWindow(QMainWindow):
                 except Exception:
                     pass
             self.worker.wait(1500)
+        for thread in (self.voices_worker, self.models_worker, self.apply_worker):
+            if thread is not None and thread.isRunning():  # 等后台请求收尾，避免 QThread 被销毁
+                thread.wait(5000)
         self.tray.hide()  # 退出时移除托盘图标
         event.accept()
 

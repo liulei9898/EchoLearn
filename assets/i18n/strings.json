@@ -1788,5 +1788,135 @@
     "Nota: {cfg} usa el motor de voz {engine} (voz ligera, menos natural que CosyVoice2)",
     "Remarque : {cfg} utilise le moteur vocal {engine} (voix légère, moins naturelle que CosyVoice2)",
     "Hinweis: {cfg} nutzt die Sprach-Engine {engine} (leichte Stimme, weniger natürlich als CosyVoice2)"
+  ],
+  "client.llm_model": [
+    "对话模型",
+    "對話模型",
+    "Chat model",
+    "対話モデル",
+    "대화 모델",
+    "Modelo de diálogo",
+    "Modèle de dialogue",
+    "Dialogmodell"
+  ],
+  "client.tts_model": [
+    "语音模型",
+    "語音模型",
+    "Speech model",
+    "音声モデル",
+    "음성 모델",
+    "Modelo de voz",
+    "Modèle vocal",
+    "Sprachmodell"
+  ],
+  "client.llm_model_tip": [
+    "切换服务端正在使用的对话大模型（会短暂重载）",
+    "切換伺服器正在使用的對話大模型（會短暫重新載入）",
+    "Switch the chat model loaded by the server (brief reload)",
+    "サーバーが使用する対話モデルを切り替えます（短時間の再読み込み）",
+    "서버가 사용하는 대화 모델을 전환합니다(잠시 재로드)",
+    "Cambia el modelo de diálogo del servidor (recarga breve)",
+    "Change le modèle de dialogue utilisé par le serveur (rechargement bref)",
+    "Wechselt das Dialogmodell des Servers (kurzes Neuladen)"
+  ],
+  "client.tts_model_tip": [
+    "切换服务端的语音合成模型（CosyVoice2 / Piper）",
+    "切換伺服器的語音合成模型（CosyVoice2 / Piper）",
+    "Switch the server speech model (CosyVoice2 / Piper)",
+    "サーバーの音声合成モデルを切り替えます（CosyVoice2 / Piper）",
+    "서버 음성 합성 모델을 전환합니다(CosyVoice2 / Piper)",
+    "Cambia el modelo de voz del servidor (CosyVoice2 / Piper)",
+    "Change le modèle vocal du serveur (CosyVoice2 / Piper)",
+    "Wechselt das Sprachmodell des Servers (CosyVoice2 / Piper)"
+  ],
+  "client.models_refresh": [
+    " 刷新模型",
+    " 重新整理模型",
+    " Refresh models",
+    " モデル更新",
+    " 모델 새로고침",
+    " Actualizar modelos",
+    " Actualiser les modèles",
+    " Modelle aktualisieren"
+  ],
+  "client.model_switching": [
+    "正在切换模型：{name} ...",
+    "正在切換模型：{name} ...",
+    "Switching model: {name} ...",
+    "モデルを切り替えています：{name} ...",
+    "모델 전환 중: {name} ...",
+    "Cambiando modelo: {name} ...",
+    "Changement de modèle : {name} ...",
+    "Modell wird gewechselt: {name} ..."
+  ],
+  "client.model_switched": [
+    "已切换模型：{name}",
+    "已切換模型：{name}",
+    "Model switched: {name}",
+    "モデルを切り替えました：{name}",
+    "모델 전환됨: {name}",
+    "Modelo cambiado: {name}",
+    "Modèle changé : {name}",
+    "Modell gewechselt: {name}"
+  ],
+  "client.model_not_ready": [
+    "模型未下载：{name}",
+    "模型未下載：{name}",
+    "Model not downloaded: {name}",
+    "モデルが未ダウンロードです：{name}",
+    "모델이 다운로드되지 않았습니다: {name}",
+    "Modelo no descargado: {name}",
+    "Modèle non téléchargé : {name}",
+    "Modell nicht heruntergeladen: {name}"
+  ],
+  "client.model_not_ready_mark": [
+    "（未下载）",
+    "（未下載）",
+    " (not downloaded)",
+    "（未ダウンロード）",
+    " (미다운로드)",
+    " (sin descargar)",
+    " (non téléchargé)",
+    " (nicht geladen)"
+  ],
+  "server.tts_model": [
+    "语音模型",
+    "語音模型",
+    "Speech model",
+    "音声モデル",
+    "음성 모델",
+    "Modelo de voz",
+    "Modèle vocal",
+    "Sprachmodell"
+  ],
+  "server.refresh": [
+    "刷新",
+    "重新整理",
+    "Refresh",
+    "更新",
+    "새로고침",
+    "Actualizar",
+    "Actualiser",
+    "Aktualisieren"
+  ],
+  "server.tts_switching": [
+    "正在切换语音模型：{name} ...",
+    "正在切換語音模型：{name} ...",
+    "Switching speech model: {name} ...",
+    "音声モデルを切り替えています：{name} ...",
+    "음성 모델 전환 중: {name} ...",
+    "Cambiando modelo de voz: {name} ...",
+    "Changement de modèle vocal : {name} ...",
+    "Sprachmodell wird gewechselt: {name} ..."
+  ],
+  "server.tts_switched": [
+    "语音模型已切换：{name}",
+    "語音模型已切換：{name}",
+    "Speech model switched: {name}",
+    "音声モデルを切り替えました：{name}",
+    "음성 모델 전환됨: {name}",
+    "Modelo de voz cambiado: {name}",
+    "Modèle vocal changé : {name}",
+    "Sprachmodell gewechselt: {name}"
   ]
 }

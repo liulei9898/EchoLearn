@@ -28,6 +28,8 @@ UDP_RESP_ERROR = 7
 UDP_REQ_TEXT = 8
 UDP_REQ_TTS = 9  # 文本长度(2B BE) + UTF-8 文本 [+ 人声长度(2B) + 人声 id]：文本转语音导出
 UDP_REQ_VOICES = 10  # 查询可用人声
+UDP_REQ_MODELS = 11  # 查询可用模型（对话模型 + 语音模型）
+UDP_REQ_APPLY = 12   # 切换模型：kind_len + kind + value_len + value
 
 OnText = Optional[Callable[[str], None]]
 OnAudio = Optional[Callable[[bytes, int], None]]
@@ -169,6 +171,21 @@ class HttpTransport:
         r = self.session.get(f"{self.base}/api/v1/voices", timeout=15)
         r.raise_for_status()
         return r.json()
+
+    def models(self) -> Dict[str, Any]:
+        """可用模型清单：{"llm":[...],"tts":[...]}，元素含 id/name/ready/active。"""
+        r = self.session.get(f"{self.base}/api/v1/models", timeout=15)
+        r.raise_for_status()
+        return r.json()
+
+    def apply_model(self, kind: str, value: str) -> Dict[str, Any]:
+        """切换服务端模型：kind=llm / tts，value 为模型 id。"""
+        r = self.session.post(f"{self.base}/api/v1/models/{kind}", json={"id": value},
+                              timeout=self.timeout)
+        try:
+            return r.json()
+        except ValueError:
+            return {"status": "error", "error": f"HTTP {r.status_code}"}
 
     def chat_stream(self, session_id: str, pcm16: Optional[bytes] = None, sample_rate: int = 16000,
                     text: Optional[str] = None, on_transcript: OnText = None,
@@ -323,6 +340,18 @@ class TcpTransport:
         meta, _ = _tcp_recv(sock)
         return meta
 
+    def models(self) -> Dict[str, Any]:
+        sock = self._connect()
+        _tcp_send(sock, {"cmd": "models"})
+        meta, _ = _tcp_recv(sock)
+        return meta
+
+    def apply_model(self, kind: str, value: str) -> Dict[str, Any]:
+        sock = self._connect()
+        _tcp_send(sock, {"cmd": "apply_model", "kind": kind, "id": value})
+        meta, _ = _tcp_recv(sock)
+        return meta
+
     def chat_stream(self, session_id: str, pcm16: Optional[bytes] = None, sample_rate: int = 16000,
                     text: Optional[str] = None, on_transcript: OnText = None,
                     on_reply: OnText = None, on_audio: OnAudio = None,
@@ -465,6 +494,47 @@ class UdpTransport:
             (mlen,) = struct.unpack(">H", body[:2])
             return json.loads(body[2 : 2 + mlen].decode("utf-8"))
         return {"status": "error", "error": "获取人声列表超时"}
+
+    def models(self) -> Dict[str, Any]:
+        txid = self._next_txid()
+        self.sock.sendto(self._pack(UDP_REQ_MODELS, txid), self.addr)
+        deadline = time.time() + 15
+        while time.time() < deadline:
+            try:
+                packet, _ = self.sock.recvfrom(65535)
+            except socket.timeout:
+                continue
+            if len(packet) < 7 or packet[:4] != MAGIC:
+                continue
+            ptype, rid = struct.unpack(">BH", packet[4:7])
+            if rid != txid or ptype not in (UDP_RESP_META, UDP_RESP_ERROR):
+                continue
+            body = packet[7:]
+            (mlen,) = struct.unpack(">H", body[:2])
+            return json.loads(body[2 : 2 + mlen].decode("utf-8"))
+        return {"status": "error", "error": "获取模型列表超时"}
+
+    def apply_model(self, kind: str, value: str) -> Dict[str, Any]:
+        """切换服务端模型；模型重载较慢，这里按整体超时等待结果帧。"""
+        txid = self._next_txid()
+        self.sock.sendto(self._pack(UDP_REQ_APPLY, txid, self._text_body(kind, value)), self.addr)
+        deadline = time.time() + self.timeout
+        while time.time() < deadline:
+            try:
+                packet, _ = self.sock.recvfrom(65535)
+            except socket.timeout:
+                continue
+            if len(packet) < 7 or packet[:4] != MAGIC:
+                continue
+            ptype, rid = struct.unpack(">BH", packet[4:7])
+            if rid != txid or ptype not in (UDP_RESP_META, UDP_RESP_ERROR):
+                continue
+            body = packet[7:]
+            if len(body) < 2:
+                continue
+            (mlen,) = struct.unpack(">H", body[:2])
+            return json.loads(body[2 : 2 + mlen].decode("utf-8"))
+        return {"status": "error", "error": "切换模型超时"}
 
     def chat_stream(self, session_id: str, pcm16: Optional[bytes] = None, sample_rate: int = 16000,
                     text: Optional[str] = None, on_transcript: OnText = None,

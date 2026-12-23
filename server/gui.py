@@ -21,7 +21,7 @@ import uuid
 import wave
 from pathlib import Path
 from tkinter import messagebox, ttk
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 import numpy as np
 import sv_ttk
@@ -116,7 +116,8 @@ apply_palette(load_theme("server"))
 class ServerThread(threading.Thread):
     def __init__(self, events: "queue.Queue", cfg_path: str, protocols: List[str],
                  host: str, ports: Dict[str, int], voice: str = "",
-                 commands: "queue.Queue | None" = None, model_path: str = ""):
+                 commands: "queue.Queue | None" = None, model_path: str = "",
+                 tts_engine: str = ""):
         super().__init__(daemon=True)
         self.events = events
         self.cfg_path = cfg_path
@@ -125,6 +126,7 @@ class ServerThread(threading.Thread):
         self.ports = ports
         self.voice = voice
         self.model_path = model_path
+        self.tts_engine = tts_engine
         self.commands = commands if commands is not None else queue.Queue()
         self.stop_flag = threading.Event()
         self._uv: uvicorn.Server | None = None
@@ -159,6 +161,8 @@ class ServerThread(threading.Thread):
             cfg.tts.voice = self.voice
         if self.model_path:  # 界面里选中的对话模型，覆盖配置文件
             cfg.llm.model_path = self.model_path
+        if self.tts_engine:  # 界面里选中的语音模型（TTS 引擎），覆盖配置文件
+            cfg.tts.engine = self.tts_engine
 
         log = logging.getLogger("server.gui")
         log.info("读取配置: %s", self.cfg_path)
@@ -203,6 +207,14 @@ class ServerThread(threading.Thread):
                 kind, value = self.commands.get_nowait()
                 if kind == "voice" and engine.set_default_voice(str(value)):
                     log.info("默认人声已切换: %s", value)
+                elif kind == "tts_engine":  # 运行中热切换语音模型
+                    log.info(T("server.tts_switching", name=str(value)))
+                    try:
+                        info = await engine.switch_tts(str(value))
+                        log.info(T("server.tts_switched",
+                                   name=str(info.get("engine") or info.get("voice") or value)))
+                    except Exception as exc:
+                        log.error("切换语音模型失败: %s", exc)
             except queue.Empty:
                 pass
             await asyncio.sleep(0.3)
@@ -372,6 +384,17 @@ class ServerWindow:
         ttk.Button(r4d, text=T("model.manage"), width=9, command=self._open_models).pack(side="left", padx=(6, 0))
         self._model_items: List = []
 
+        r4e = tk.Frame(box, bg=CARD)
+        r4e.pack(fill="x", pady=(9, 0))
+        tk.Label(r4e, text=T("server.tts_model"), bg=CARD, fg=MUTED, font=(FONT, 9)).pack(side="left")
+        self.cbo_tts_model = ttk.Combobox(r4e, state="readonly", width=20)
+        self.cbo_tts_model.pack(side="left", padx=(10, 0), fill="x", expand=True)
+        self.cbo_tts_model.bind("<<ComboboxSelected>>", lambda _e: self._apply_tts_model())
+        ttk.Button(r4e, text=T("server.refresh"), width=6,
+                   command=self._refresh_tts_models).pack(side="left", padx=(6, 0))
+        self._tts_items: List[Tuple[str, str, bool]] = []
+        self._tts_cfg = None
+
         r4c = tk.Frame(box, bg=CARD)
         r4c.pack(fill="x", pady=(9, 12))
         tk.Label(r4c, text=T("common.language"), bg=CARD, fg=MUTED, font=(FONT, 9)).pack(side="left")
@@ -460,6 +483,7 @@ class ServerWindow:
         self._cfg_model_path = cfg.llm.model_path
         self._load_voice_choices(cfg)
         self._load_model_choices(cfg.llm.model_path)
+        self._load_tts_model_choices(cfg)
         if cfg.tts.engine.lower() != "cosyvoice2":
             self._append_log(T("server.tts_engine_hint", cfg=self.cbo_cfg.get(), engine=cfg.tts.engine))
 
@@ -524,6 +548,52 @@ class ServerWindow:
         if idx < 0 or idx >= len(self._model_items):
             return ""
         return self._model_items[idx][2]
+
+    # ------------------------------------------------------------------ 语音模型
+    def _tts_choice_items(self, cfg) -> List[Tuple[str, str, bool]]:  # noqa: ANN001
+        """可选语音模型（TTS 引擎）及本地是否就绪。"""
+        cosy_ready = (Path(cfg.tts.cosyvoice_dir) / "cosyvoice").exists() and \
+            Path(cfg.tts.cosyvoice_model).exists()
+        piper_ready = Path(cfg.tts.voice_model).exists()
+        return [("cosyvoice2", "CosyVoice2-0.5B", cosy_ready), ("piper", "Piper", piper_ready)]
+
+    def _load_tts_model_choices(self, cfg) -> None:  # noqa: ANN001
+        self._tts_items = self._tts_choice_items(cfg)
+        self.cbo_tts_model["values"] = [
+            name + ("" if ready else T("client.model_not_ready_mark"))
+            for _mid, name, ready in self._tts_items
+        ]
+        engine = str(get_setting("tts_engine") or cfg.tts.engine).lower()
+        idx = next((i for i, (mid, _n, _r) in enumerate(self._tts_items) if mid == engine), 0)
+        if self._tts_items:
+            self.cbo_tts_model.current(idx)
+        self._tts_cfg = cfg  # 「刷新」按钮重新检测时用
+
+    def _selected_tts_engine(self) -> str:
+        idx = self.cbo_tts_model.current()
+        if idx < 0 or idx >= len(getattr(self, "_tts_items", [])):
+            return ""
+        return self._tts_items[idx][0]
+
+    def _refresh_tts_models(self) -> None:
+        if self._tts_cfg is not None:
+            self._load_tts_model_choices(self._tts_cfg)
+
+    def _apply_tts_model(self) -> None:
+        """切换语音模型：运行中热切换，未启动则记录到 settings 供下次启动使用。"""
+        idx = self.cbo_tts_model.current()
+        if idx < 0 or idx >= len(getattr(self, "_tts_items", [])):
+            return
+        engine_id, name, ready = self._tts_items[idx]
+        if not ready:
+            self._append_log(T("client.model_not_ready", name=name))
+            return
+        set_setting("tts_engine", engine_id)
+        if self.worker is not None:
+            self.worker.commands.put(("tts_engine", engine_id))
+            self._append_log(T("server.tts_switching", name=name))
+        else:
+            self._append_log(f"{T('model.switched')}：{name}")
 
     def _apply_model(self) -> None:
         idx = self.cbo_model.current()
@@ -590,7 +660,8 @@ class ServerWindow:
         self.worker = ServerThread(self.events, path, protocols,
                                    self.ed_host.get().strip() or "0.0.0.0", self.ports,
                                    voice=self._selected_voice(), commands=self.commands,
-                                   model_path=self._selected_model_path())
+                                   model_path=self._selected_model_path(),
+                                   tts_engine=self._selected_tts_engine())
         self.worker.start()
         self.dot.config(fg=BUSY)
         self.lbl_state.config(text=T("server.loading_model"), fg=BUSY)
@@ -607,6 +678,7 @@ class ServerWindow:
     def _set_inputs(self, enabled: bool) -> None:
         self.cbo_cfg.config(state="readonly" if enabled else "disabled")
         self.cbo_model.config(state="readonly" if enabled else "disabled")
+        self.cbo_tts_model.config(state="readonly" if enabled else "disabled")
         for w in (self.sp_http, self.sp_tcp, self.sp_udp, self.ed_host):
             w.config(state="normal" if enabled else "disabled")
         self.btn_start.config(state="normal")
@@ -843,6 +915,7 @@ class ServerWindow:
             "host": self.ed_host.get(),
             "voice": self.cbo_voice.current(),
             "model": self.cbo_model.current(),
+            "tts_model": self.cbo_tts_model.current(),
             "log": self.txt_log.get("1.0", "end-1c"),
         }
 
@@ -860,6 +933,7 @@ class ServerWindow:
                 self._cfg_model_path = cfg.llm.model_path
                 self._load_voice_choices(cfg)
                 self._load_model_choices(cfg.llm.model_path)
+                self._load_tts_model_choices(cfg)
         self.var_http.set(bool(snap.get("http")))
         self.var_tcp.set(bool(snap.get("tcp")))
         self.var_udp.set(bool(snap.get("udp")))
@@ -871,6 +945,9 @@ class ServerWindow:
             self.cbo_voice.current(min(max(int(snap.get("voice") or 0), 0), len(self._voice_items) - 1))
         if self._model_items:
             self.cbo_model.current(min(max(int(snap.get("model") or 0), 0), len(self._model_items) - 1))
+        if self._tts_items:
+            self.cbo_tts_model.current(
+                min(max(int(snap.get("tts_model") or 0), 0), len(self._tts_items) - 1))
 
         # 服务状态恢复：运行中则回到「停止服务」样式，并回填最近一次就绪信息
         if self.worker is not None:

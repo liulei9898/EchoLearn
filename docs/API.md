@@ -47,14 +47,20 @@
 HTTP 统一返回 `{"status":"error","error":"错误描述"}`，配合 HTTP 状态码（400 参数错误 / 500 服务端异常）。
 TCP/UDP 错误帧为 `{"type":"error","status":"error","error":"..."}`。
 
-### 1.4 切换对话大模型
+### 1.4 切换模型（对话模型 / 语音模型）
 
-对话大模型是 GGUF 格式，放在服务端 `models/` 目录即可离线运行；推荐清单见 `assets/models.yaml`。
+**对话大模型**是 GGUF 格式，放在服务端 `models/` 目录即可离线运行；推荐清单见 `assets/models.yaml`。
+**语音模型**指 TTS 引擎：`cosyvoice2`（自然女声）或 `piper`（轻量）。
 
-- 界面：服务端窗口 →「模型管理」→ 已下载模型可直接选择，未下载的显示为灰色，点「下载」自动下载（支持断点续传与取消）→「使用此模型」→ 重启服务生效。
-- 命令行：`python -m server.main --model qwen2.5-3b-instruct-q4km`（按清单 id）或 `python -m server.main --model-path D:/models/xxx.gguf`（任意 GGUF）。
-- 选择结果记录在 `settings.json` 的 `llm_model_id` / `llm_model_path`，启动时覆盖配置文件里的 `llm.model_path`；配置文件仍是最终兜底。
-- 接口无需任何改动，`/health` 返回的 `llm.model` 会显示当前加载的模型文件名。
+四种切换方式（效果等价）：
+
+- 服务端界面：窗口 →「对话模型」下拉 →「模型管理」下载并选用；「语音模型」下拉可直接切 CosyVoice2 / Piper，服务运行中即时热切换，未启动时记录到 `settings.json`。
+- 命令行：`python -m server.main --model qwen2.5-3b-instruct-q4km`（清单 id）或 `--model-path D:/models/xxx.gguf`（任意 GGUF）。
+- HTTP：`GET /api/v1/models` 查看可选项，`POST /api/v1/models/llm` / `POST /api/v1/models/tts` 切换（见 2.11）。
+- 客户端：连接成功后「对话模型」「语音模型」下拉直接切换，便于对比测试。
+
+选择结果记录在 `settings.json`（`llm_model_id` / `llm_model_path` / `tts_engine`），服务端界面下次启动沿用。
+运行期切换会重新载入模型（对话模型约几秒，CosyVoice2 约 10 秒），期间请求会排队等待；`/health` 的 `llm.model` / `tts.engine` 会显示当前实际生效的模型。
 
 ---
 
@@ -220,6 +226,37 @@ const blob = await res.blob();
 new Audio(URL.createObjectURL(blob)).play();
 ```
 
+### 2.11 模型清单与切换
+
+```bash
+# 清单：llm = 对话模型（GGUF），tts = 语音模型（CosyVoice2 / Piper）
+curl http://127.0.0.1:8000/api/v1/models
+```
+
+```json
+{"status": "ok",
+ "llm": [{"id": "qwen3-4b-instruct-q4km", "name": "Qwen3-4B-Instruct-2507 · Q4_K_M",
+          "path": "…/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf", "params": "4B",
+          "quant": "Q4_K_M", "size_gb": 2.33, "ready": true, "active": true}],
+ "tts": [{"id": "cosyvoice2", "name": "CosyVoice2-0.5B", "ready": true, "active": true},
+         {"id": "piper", "name": "Piper", "ready": true, "active": false}]}
+```
+
+```bash
+# 切换对话大模型（传清单 id，或 {"path":"D:/models/xxx.gguf"}）
+curl -X POST http://127.0.0.1:8000/api/v1/models/llm \
+     -H "Content-Type: application/json" -d '{"id":"qwen2.5-3b-instruct-q4km"}'
+
+# 切换语音模型（cosyvoice2 = 自然女声，piper = 轻量）
+curl -X POST http://127.0.0.1:8000/api/v1/models/tts \
+     -H "Content-Type: application/json" -d '{"id":"piper"}'
+```
+
+- 成功返回 `{"status":"ok","info":{...}}`，`info` 与 `/health` 中对应段一致。
+- 切换是**运行期重载**：对话模型约几秒、CosyVoice2 约 10 秒，期间其他请求排队；失败会回滚到原模型并返回 400/500。
+- 语音模型切换后，`/api/v1/voices` 的人声清单会随引擎变化（Piper 只有 1 个内置音色）。
+- 切换结果同时写入 `settings.json`，服务端界面下次启动沿用。
+
 ---
 
 ## 3. TCP 协议
@@ -234,7 +271,7 @@ new Audio(URL.createObjectURL(blob)).play();
 
 | 请求字段 | 说明 |
 |---|---|
-| `cmd` | `ping` 心跳 / `voices` 人声列表 / `tts` 文本转语音；不填=对话 |
+| `cmd` | `ping` 心跳 / `voices` 人声列表 / `tts` 文本转语音 / `models` 模型清单 / `apply_model` 切换模型；不填=对话 |
 | `session_id` | 会话 id，缺省用对端地址 |
 | `mode` | `text` 文本对话；不填=语音对话（payload 为 PCM16） |
 | `text` | 文本内容（`mode=text` 或 `cmd=tts`） |
@@ -251,10 +288,15 @@ new Audio(URL.createObjectURL(blob)).play();
 {"session_id":"u1","sample_rate":16000,"stream":true}
 {"cmd":"tts","text":"同学们好","voice":"male_calm"}
 {"cmd":"tts","text":"同学们好","stream":true}
+{"cmd":"models"}
+{"cmd":"apply_model","kind":"llm","id":"qwen2.5-3b-instruct-q4km"}
+{"cmd":"apply_model","kind":"tts","id":"piper"}
 ```
 
 - `ping` → `{"status":"ok","cmd":"pong","info":{...}}`
 - `voices` → `{"status":"ok","cmd":"voices","default":"kid_safety","voices":[...]}`
+- `models` → `{"status":"ok","cmd":"models","llm":[...],"tts":[...]}`（字段同 2.11）
+- `apply_model` → `{"status":"ok","cmd":"apply_model","kind":"llm","info":{...}}`；失败返回 `{"status":"error","error":"..."}`（模型重载需数秒，客户端超时应放宽到 180 秒）
 - `cmd=tts` 非流式 → 单帧 `{"status":"ok","cmd":"tts","audio_format":"wav","audio_sample_rate":24000,"audio_bytes":N,"timings":{...}}`，payload 为 WAV 字节
 - 对话/流式 TTS → 1.2 节帧序列
 
@@ -329,6 +371,8 @@ magic(4B "QVC1") + type(1B) + txid(2B 大端) + 业务字段
 | 8 `TEXT` | 请求 | `text_len(2B BE)` + UTF-8 文本 [+ `voice_len(2B)` + 人声 id] |
 | 9 `TTS` | 请求 | 同 8，纯文本转语音导出 |
 | 10 `VOICES` | 请求 | 无（查询人声列表） |
+| 11 `MODELS` | 请求 | 无（查询模型清单：对话模型 + 语音模型） |
+| 12 `APPLY` | 请求 | `kind_len(2B BE)` + `kind`（`llm` / `tts`）+ `value_len(2B BE)` + 值 |
 
 - 语音对话：`START`（带 meta）→ 若干 `CHUNK`（每片 ≤1100B）→ `END`
 - 文本对话 / TTS：单包 8 / 9 即可
