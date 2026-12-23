@@ -1,0 +1,1792 @@
+{
+  "_langs": [
+    "zh-CN",
+    "zh-TW",
+    "en",
+    "ja",
+    "ko",
+    "es",
+    "fr",
+    "de"
+  ],
+  "app.name": [
+    "EchoLearn 回声学堂",
+    "EchoLearn 回聲學堂",
+    "EchoLearn",
+    "EchoLearn エコー学堂",
+    "EchoLearn 에코학당",
+    "EchoLearn",
+    "EchoLearn",
+    "EchoLearn"
+  ],
+  "app.slogan": [
+    "离线语音对话 · 语音识别 + 大模型 + 语音合成",
+    "離線語音對話 · 語音辨識 + 大語言模型 + 語音合成",
+    "Offline voice chat · Speech recognition + LLM + speech synthesis",
+    "オフライン音声対話 · 音声認識 + 大規模言語モデル + 音声合成",
+    "오프라인 음성 대화 · 음성 인식 + 대규모 언어 모델 + 음성 합성",
+    "Conversación de voz sin conexión · Reconocimiento de voz + LLM + síntesis de voz",
+    "Conversation vocale hors ligne · Reconnaissance vocale + LLM + synthèse vocale",
+    "Offline-Sprachdialog · Spracherkennung + LLM + Sprachsynthese"
+  ],
+  "common.ok": [
+    "确定",
+    "確定",
+    "OK",
+    "OK",
+    "확인",
+    "Aceptar",
+    "OK",
+    "OK"
+  ],
+  "common.close": [
+    "关闭",
+    "關閉",
+    "Close",
+    "閉じる",
+    "닫기",
+    "Cerrar",
+    "Fermer",
+    "Schließen"
+  ],
+  "common.send": [
+    "发送",
+    "傳送",
+    "Send",
+    "送信",
+    "전송",
+    "Enviar",
+    "Envoyer",
+    "Senden"
+  ],
+  "common.clear": [
+    "清空",
+    "清空",
+    "Clear",
+    "クリア",
+    "지우기",
+    "Borrar",
+    "Effacer",
+    "Leeren"
+  ],
+  "common.hint": [
+    "提示",
+    "提示",
+    "Hint",
+    "ヒント",
+    "안내",
+    "Sugerencia",
+    "Astuce",
+    "Hinweis"
+  ],
+  "common.language": [
+    "语言",
+    "語言",
+    "Language",
+    "言語",
+    "언어",
+    "Idioma",
+    "Langue",
+    "Sprache"
+  ],
+  "common.ready": [
+    "就绪",
+    "就緒",
+    "Ready",
+    "準備完了",
+    "준비됨",
+    "Listo",
+    "Prêt",
+    "Bereit"
+  ],
+  "common.done": [
+    "完成",
+    "完成",
+    "Done",
+    "完了",
+    "완료",
+    "Hecho",
+    "Terminé",
+    "Fertig"
+  ],
+  "client.title": [
+    "EchoLearn 回声学堂 · 语音对话客户端",
+    "EchoLearn 回聲學堂 · 語音對話用戶端",
+    "EchoLearn · Voice Chat Client",
+    "EchoLearn エコー学堂 · 音声対話クライアント",
+    "EchoLearn 에코학당 · 음성 대화 클라이언트",
+    "EchoLearn · Voice Chat Client",
+    "EchoLearn · Voice Chat Client",
+    "EchoLearn · Voice Chat Client"
+  ],
+  "client.subtitle": [
+    "语音识别 · AI 对话 · 离线语音合成",
+    "語音辨識 · AI 對話 · 離線語音合成",
+    "Speech recognition · AI chat · Offline speech synthesis",
+    "音声認識 · AI 対話 · オフライン音声合成",
+    "음성 인식 · AI 대화 · 오프라인 음성 합성",
+    "Reconocimiento de voz · Chat con IA · Síntesis de voz sin conexión",
+    "Reconnaissance vocale · Chat IA · Synthèse vocale hors ligne",
+    "Spracherkennung · KI-Chat · Offline-Sprachsynthese"
+  ],
+  "client.help": [
+    " 帮助",
+    " 說明",
+    " Help",
+    " ヘルプ",
+    " 도움말",
+    " Ayuda",
+    " Aide",
+    " Hilfe"
+  ],
+  "client.help_tip": [
+    "使用说明与接口调用示例",
+    "使用說明與介面呼叫範例",
+    "Usage guide and API call examples",
+    "使い方と API 呼び出し例",
+    "사용 안내 및 API 호출 예시",
+    "Guía de uso y ejemplos de llamadas a la API",
+    "Guide d'utilisation et exemples d'appels API",
+    "Anleitung und Beispiele für API-Aufrufe"
+  ],
+  "client.tts": [
+    " 语音导出",
+    " 語音匯出",
+    " Export voice",
+    " 音声書き出し",
+    " 음성 내보내기",
+    " Exportar voz",
+    " Exporter la voix",
+    " Stimme exportieren"
+  ],
+  "client.tts_tip": [
+    "文本转语音：输入文字直接合成并保存 WAV（HTTP / TCP / UDP）",
+    "文字轉語音：輸入文字直接合成並儲存 WAV（HTTP / TCP / UDP）",
+    "Text to speech: type text to synthesize it and save it as WAV (HTTP / TCP / UDP)",
+    "テキスト読み上げ：文字を入力するとそのまま合成して WAV に保存（HTTP / TCP / UDP）",
+    "텍스트 음성 변환: 텍스트를 입력하면 바로 합성해 WAV로 저장(HTTP / TCP / UDP)",
+    "Texto a voz: escribe el texto para sintetizarlo y guardarlo como WAV (HTTP / TCP / UDP)",
+    "Synthèse vocale : saisissez le texte pour le synthétiser et l'enregistrer en WAV (HTTP / TCP / UDP)",
+    "Text zu Sprache: Text eingeben, synthetisieren und als WAV speichern (HTTP / TCP / UDP)"
+  ],
+  "client.protocol": [
+    "接入协议",
+    "連線協定",
+    "Protocol",
+    "接続プロトコル",
+    "접속 프로토콜",
+    "Protocolo",
+    "Protocole",
+    "Protokoll"
+  ],
+  "client.host": [
+    "服务器地址",
+    "伺服器位址",
+    "Server address",
+    "サーバーアドレス",
+    "서버 주소",
+    "Dirección del servidor",
+    "Adresse du serveur",
+    "Serveradresse"
+  ],
+  "client.port": [
+    "端口",
+    "連接埠",
+    "Port",
+    "ポート",
+    "포트",
+    "Puerto",
+    "Port",
+    "Port"
+  ],
+  "client.device": [
+    "麦克风设备",
+    "麥克風裝置",
+    "Microphone",
+    "マイクデバイス",
+    "마이크 장치",
+    "Micrófono",
+    "Microphone",
+    "Mikrofon"
+  ],
+  "client.test": [
+    " 测试连接",
+    " 測試連線",
+    " Test",
+    " 接続テスト",
+    " 연결 테스트",
+    " Probar",
+    " Tester",
+    " Testen"
+  ],
+  "client.device_refresh": [
+    " 刷新设备",
+    " 重新整理裝置",
+    " Refresh devices",
+    " デバイス更新",
+    " 장치 새로고침",
+    " Actualizar dispositivos",
+    " Actualiser",
+    " Geräte aktualisieren"
+  ],
+  "client.voice": [
+    "人声",
+    "人聲",
+    "Voice",
+    "ボイス",
+    "음성",
+    "Voz",
+    "Voix",
+    "Stimme"
+  ],
+  "client.voice_default": [
+    "服务器默认",
+    "伺服器預設",
+    "Server default",
+    "サーバーのデフォルト",
+    "서버 기본값",
+    "Predeterminada del servidor",
+    "Par défaut du serveur",
+    "Serverstandard"
+  ],
+  "client.voice_default_mark": [
+    "（默认）",
+    "（預設）",
+    "(default)",
+    "（デフォルト）",
+    "(기본값)",
+    "(predeterminada)",
+    "(par défaut)",
+    "(Standard)"
+  ],
+  "client.voice_refresh": [
+    " 刷新人声",
+    " 重新整理人聲",
+    " Refresh voices",
+    " ボイス更新",
+    " 음성 새로고침",
+    " Actualizar voces",
+    " Actualiser les voix",
+    " Stimmen aktualisieren"
+  ],
+  "client.voice_tip": [
+    "合成人声（由服务端人声清单提供；对话与语音导出都会使用）",
+    "合成人聲（由伺服器人聲清單提供；對話與語音匯出都會使用）",
+    "Synthesis voice (from the server voice list; used for both chat and voice export)",
+    "合成ボイス（サーバーのボイス一覧から取得。対話と音声書き出しの両方で使用）",
+    "합성 음성(서버 음성 목록에서 제공, 대화와 음성 내보내기 모두 사용)",
+    "Voz de síntesis (la proporciona la lista de voces del servidor; se usa en el chat y en la exportación de voz)",
+    "Voix de synthèse (fournie par la liste de voix du serveur ; utilisée pour le chat et l'export de voix)",
+    "Synthesestimme (aus der Stimmenliste des Servers; wird für Chat und Sprach-Export verwendet)"
+  ],
+  "client.talk": [
+    "按住说话",
+    "按住說話",
+    "Hold to talk",
+    "押して話す",
+    "눌러서 말하기",
+    "Mantén para hablar",
+    "Maintenir pour parler",
+    "Zum Sprechen halten"
+  ],
+  "client.talk_release": [
+    "松开结束",
+    "放開結束",
+    "Release to send",
+    "離して終了",
+    "떼면 종료",
+    "Suelta para enviar",
+    "Relâcher pour envoyer",
+    "Loslassen zum Senden"
+  ],
+  "client.autoplay": [
+    "自动播放回复",
+    "自動播放回覆",
+    "Auto-play replies",
+    "返信を自動再生",
+    "답변 자동 재생",
+    "Reproducir respuestas",
+    "Lecture auto des réponses",
+    "Antworten automatisch abspielen"
+  ],
+  "client.fullplay": [
+    "整段播放（更连贯）",
+    "整段播放（更連貫）",
+    "Play whole reply (smoother)",
+    "全文をまとめて再生（より滑らか）",
+    "전체 재생(더 매끄러움)",
+    "Reproducir todo (más fluido)",
+    "Lire en entier (plus fluide)",
+    "Ganze Antwort abspielen (flüssiger)"
+  ],
+  "client.fullplay_tip": [
+    "勾选：等服务端把整段回复语音合成完再一次性播放，声音不会断断续续（首句出声稍晚）\n取消：边合成边播放，出声更快",
+    "勾選：等伺服器把整段回覆語音合成完再一次性播放，聲音不會斷斷續續（首句出聲稍晚）\n取消：邊合成邊播放，出聲更快",
+    "Checked: wait until the server has synthesized the whole reply, then play it all at once, so the audio is not choppy (the first sentence starts a little later)\nUnchecked: play while synthesizing, sound starts sooner",
+    "オン：サーバーが返信全体の音声を合成し終えてからまとめて再生するため、音が途切れません（最初の一文の再生は少し遅れます）\nオフ：合成しながら再生するため、音が出るのが早くなります",
+    "체크: 서버가 답변 전체 음성을 합성한 뒤 한 번에 재생하므로 소리가 끊기지 않습니다(첫 문장 재생은 조금 늦음)\n해제: 합성하면서 재생하므로 소리가 더 빨리 나옵니다",
+    "Marcado: espera a que el servidor sintetice toda la respuesta y la reproduce de una vez, así el audio no se corta (la primera frase suena un poco más tarde)\nDesmarcado: reproduce mientras sintetiza, empieza antes",
+    "Coché : attend que le serveur ait synthétisé toute la réponse, puis lit tout d'un coup, le son n'est pas saccadé (la première phrase arrive un peu plus tard)\nDécoché : lecture pendant la synthèse, démarrage plus rapide",
+    "Aktiviert: wartet, bis der Server die ganze Antwort synthetisiert hat, und spielt sie dann auf einmal ab, kein abgehackter Ton (erster Satz kommt etwas später)\nDeaktiviert: Abspielen während der Synthese, schnellerer Start"
+  ],
+  "client.send_file": [
+    " 发送音频文件",
+    " 傳送音訊檔案",
+    " Send audio file",
+    " 音声ファイルを送信",
+    " 오디오 파일 전송",
+    " Enviar archivo de audio",
+    " Envoyer un fichier audio",
+    " Audiodatei senden"
+  ],
+  "client.clear_chat": [
+    "清空对话",
+    "清空對話",
+    "Clear chat",
+    "会話をクリア",
+    "대화 지우기",
+    "Borrar chat",
+    "Effacer la conversation",
+    "Chat leeren"
+  ],
+  "client.text_placeholder": [
+    "也可以直接输入文字进行对话（走同一套服务端流水线）",
+    "也可以直接輸入文字進行對話（走同一套伺服器流程）",
+    "You can also type text to chat (same server pipeline)",
+    "文字を直接入力して会話することもできます（サーバー側は同じ処理経路）",
+    "텍스트를 직접 입력해 대화할 수도 있습니다(서버의 동일한 처리 파이프라인 사용)",
+    "También puedes escribir texto para conversar (misma canalización del servidor)",
+    "Vous pouvez aussi saisir du texte pour discuter (même pipeline serveur)",
+    "Du kannst auch Text eingeben, um zu chatten (gleiche Server-Pipeline)"
+  ],
+  "client.send_text": [
+    "发送文字",
+    "傳送文字",
+    "Send text",
+    "テキスト送信",
+    "텍스트 전송",
+    "Enviar texto",
+    "Envoyer le texte",
+    "Text senden"
+  ],
+  "client.status_unconnected": [
+    "● 未连接",
+    "● 未連線",
+    "● Not connected",
+    "● 未接続",
+    "● 연결 안 됨",
+    "● Sin conexión",
+    "● Non connecté",
+    "● Nicht verbunden"
+  ],
+  "client.status_connected": [
+    "● 已连接",
+    "● 已連線",
+    "● Connected",
+    "● 接続済み",
+    "● 연결됨",
+    "● Conectado",
+    "● Connecté",
+    "● Verbunden"
+  ],
+  "client.status_busy": [
+    "● 推理中",
+    "● 推論中",
+    "● Inferring",
+    "● 推論中",
+    "● 추론 중",
+    "● Infiriendo",
+    "● Inférence",
+    "● Inferenz läuft"
+  ],
+  "client.status_ready": [
+    "● 就绪",
+    "● 就緒",
+    "● Ready",
+    "● 準備完了",
+    "● 준비됨",
+    "● Listo",
+    "● Prêt",
+    "● Bereit"
+  ],
+  "client.status_testing": [
+    "正在测试连接...",
+    "正在測試連線...",
+    "Testing connection...",
+    "接続をテストしています...",
+    "연결 테스트 중...",
+    "Probando conexión...",
+    "Test de connexion...",
+    "Verbindung wird getestet..."
+  ],
+  "client.status_recognizing": [
+    "识别与生成中...",
+    "辨識與生成中...",
+    "Recognizing and generating...",
+    "認識・生成中...",
+    "인식 및 생성 중...",
+    "Reconociendo y generando...",
+    "Reconnaissance et génération...",
+    "Erkennung und Generierung..."
+  ],
+  "client.conn_ok": [
+    "连接正常",
+    "連線正常",
+    "Connection OK",
+    "接続正常",
+    "연결 정상",
+    "Conexión correcta",
+    "Connexion OK",
+    "Verbindung OK"
+  ],
+  "client.conn_fail": [
+    "连接失败",
+    "連線失敗",
+    "Connection failed",
+    "接続失敗",
+    "연결 실패",
+    "Error de conexión",
+    "Échec de connexion",
+    "Verbindung fehlgeschlagen"
+  ],
+  "client.recording": [
+    "录音中...",
+    "錄音中...",
+    "Recording...",
+    "録音中...",
+    "녹음 중...",
+    "Grabando...",
+    "Enregistrement...",
+    "Aufnahme läuft..."
+  ],
+  "client.record_short": [
+    "录音太短",
+    "錄音太短",
+    "Recording too short",
+    "録音が短すぎます",
+    "녹음이 너무 짧습니다",
+    "Grabación demasiado corta",
+    "Enregistrement trop court",
+    "Aufnahme zu kurz"
+  ],
+  "client.recorded": [
+    "已录制 {seconds}s，发送中...",
+    "已錄製 {seconds}s，傳送中...",
+    "Recorded {seconds}s, sending...",
+    "録音しました {seconds}s、送信中...",
+    "녹음 완료 {seconds}s, 전송 중...",
+    "Grabados {seconds}s, enviando...",
+    "Enregistré {seconds}s, envoi...",
+    "{seconds}s aufgenommen, wird gesendet..."
+  ],
+  "client.recognized": [
+    "已识别，正在生成回复...",
+    "已辨識，正在生成回覆...",
+    "Recognized, generating reply...",
+    "認識しました。返信を生成しています...",
+    "인식 완료, 답변 생성 중...",
+    "Reconocido, generando respuesta...",
+    "Reconnu, génération de la réponse...",
+    "Erkannt, Antwort wird erzeugt..."
+  ],
+  "client.reply_ready": [
+    "回复已生成，正在合成语音...",
+    "回覆已生成，正在合成語音...",
+    "Reply ready, synthesizing speech...",
+    "返信が生成されました。音声を合成しています...",
+    "답변 생성 완료, 음성 합성 중...",
+    "Respuesta lista, sintetizando voz...",
+    "Réponse prête, synthèse vocale...",
+    "Antwort fertig, Sprachsynthese läuft..."
+  ],
+  "client.playing": [
+    "正在播报 {index}/{total}",
+    "正在播放 {index}/{total}",
+    "Playing {index}/{total}",
+    "再生中 {index}/{total}",
+    "재생 중 {index}/{total}",
+    "Reproduciendo {index}/{total}",
+    "Lecture {index}/{total}",
+    "Wiedergabe {index}/{total}"
+  ],
+  "client.processing": [
+    "处理中...",
+    "處理中...",
+    "Processing...",
+    "処理中...",
+    "처리 중...",
+    "Procesando...",
+    "Traitement...",
+    "Verarbeitung läuft..."
+  ],
+  "client.sending_voice": [
+    "发送语音 {seconds}s",
+    "傳送語音 {seconds}s",
+    "Sending voice {seconds}s",
+    "音声を送信中 {seconds}s",
+    "음성 전송 중 {seconds}s",
+    "Enviando voz {seconds}s",
+    "Envoi de la voix {seconds}s",
+    "Sprache wird gesendet: {seconds}s"
+  ],
+  "client.sending_file": [
+    "发送文件：{name}",
+    "傳送檔案：{name}",
+    "Sending file: {name}",
+    "ファイル送信：{name}",
+    "파일 전송: {name}",
+    "Enviando archivo: {name}",
+    "Envoi du fichier : {name}",
+    "Datei wird gesendet: {name}"
+  ],
+  "client.session_created": [
+    "会话已创建：{sid}",
+    "工作階段已建立：{sid}",
+    "Session created: {sid}",
+    "セッションを作成しました：{sid}",
+    "세션 생성됨: {sid}",
+    "Sesión creada: {sid}",
+    "Session créée : {sid}",
+    "Sitzung erstellt: {sid}"
+  ],
+  "client.no_speech": [
+    "未识别到语音内容",
+    "未辨識到語音內容",
+    "No speech recognized",
+    "音声を認識できませんでした",
+    "음성을 인식하지 못했습니다",
+    "No se reconoció voz",
+    "Aucune parole reconnue",
+    "Keine Sprache erkannt"
+  ],
+  "client.no_speech_reply": [
+    "（没有听清，请再说一次）",
+    "（沒有聽清楚，請再說一次）",
+    "(Didn't catch that, please repeat)",
+    "（聞き取れませんでした。もう一度話してください）",
+    "(잘 듣지 못했어요. 다시 말해 주세요)",
+    "(No se entendió, repite por favor)",
+    "(Pas compris, veuillez répéter)",
+    "(Nicht verstanden, bitte wiederholen)"
+  ],
+  "client.mic_unavailable": [
+    "麦克风不可用",
+    "麥克風無法使用",
+    "Microphone unavailable",
+    "マイクを利用できません",
+    "마이크를 사용할 수 없습니다",
+    "Micrófono no disponible",
+    "Micro indisponible",
+    "Mikrofon nicht verfügbar"
+  ],
+  "client.mic_error": [
+    "无法打开录音设备：{err}",
+    "無法開啟錄音裝置：{err}",
+    "Cannot open recording device: {err}",
+    "録音デバイスを開けません：{err}",
+    "녹음 장치를 열 수 없습니다: {err}",
+    "No se puede abrir el dispositivo de grabación: {err}",
+    "Impossible d'ouvrir le périphérique d'enregistrement : {err}",
+    "Aufnahmegerät kann nicht geöffnet werden: {err}"
+  ],
+  "client.read_failed": [
+    "读取失败",
+    "讀取失敗",
+    "Read failed",
+    "読み込み失敗",
+    "읽기 실패",
+    "Error de lectura",
+    "Échec de lecture",
+    "Lesen fehlgeschlagen"
+  ],
+  "client.choose_audio": [
+    "选择音频文件",
+    "選擇音訊檔案",
+    "Choose audio file",
+    "音声ファイルを選択",
+    "오디오 파일 선택",
+    "Elegir archivo de audio",
+    "Choisir un fichier audio",
+    "Audiodatei wählen"
+  ],
+  "client.audio_filter": [
+    "音频文件 (*.wav *.flac *.ogg *.mp3);;所有文件 (*.*)",
+    "音訊檔案 (*.wav *.flac *.ogg *.mp3);;所有檔案 (*.*)",
+    "Audio files (*.wav *.flac *.ogg *.mp3);;All files (*.*)",
+    "音声ファイル (*.wav *.flac *.ogg *.mp3);;すべてのファイル (*.*)",
+    "오디오 파일 (*.wav *.flac *.ogg *.mp3);;모든 파일 (*.*)",
+    "Archivos de audio (*.wav *.flac *.ogg *.mp3);;Todos los archivos (*.*)",
+    "Fichiers audio (*.wav *.flac *.ogg *.mp3);;Tous les fichiers (*.*)",
+    "Audiodateien (*.wav *.flac *.ogg *.mp3);;Alle Dateien (*.*)"
+  ],
+  "client.no_device": [
+    "未找到输入设备",
+    "找不到輸入裝置",
+    "No input device found",
+    "入力デバイスが見つかりません",
+    "입력 장치를 찾을 수 없습니다",
+    "No se encontró dispositivo de entrada",
+    "Aucun périphérique d'entrée trouvé",
+    "Kein Eingabegerät gefunden"
+  ],
+  "client.no_device_err": [
+    "未找到输入设备（{err}）",
+    "找不到輸入裝置（{err}）",
+    "No input device found ({err})",
+    "入力デバイスが見つかりません（{err}）",
+    "입력 장치를 찾을 수 없습니다({err})",
+    "No se encontró dispositivo de entrada ({err})",
+    "Aucun périphérique d'entrée trouvé ({err})",
+    "Kein Eingabegerät gefunden ({err})"
+  ],
+  "client.tray_show": [
+    "显示主窗口",
+    "顯示主視窗",
+    "Show main window",
+    "メインウィンドウを表示",
+    "메인 창 표시",
+    "Mostrar ventana principal",
+    "Afficher la fenêtre principale",
+    "Hauptfenster anzeigen"
+  ],
+  "client.tray_quit": [
+    "退出程序",
+    "結束程式",
+    "Quit",
+    "アプリを終了",
+    "프로그램 종료",
+    "Salir",
+    "Quitter",
+    "Beenden"
+  ],
+  "client.tray_msg": [
+    "已最小化到托盘，双击托盘图标可恢复窗口",
+    "已最小化到系統匣，按兩下匣圖示可還原視窗",
+    "Minimized to tray, double-click the tray icon to restore the window",
+    "タスクトレイに最小化しました。トレイアイコンをダブルクリックすると復元できます",
+    "트레이로 최소화했습니다. 트레이 아이콘을 두 번 클릭하면 창이 복원됩니다",
+    "Minimizado en la bandeja, haz doble clic en el icono para restaurar la ventana",
+    "Réduit dans la zone de notification, double-cliquez sur l'icône pour restaurer la fenêtre",
+    "In den Infobereich minimiert, Doppelklick auf das Symbol stellt das Fenster wieder her"
+  ],
+  "client.lang_restart": [
+    "语言已切换，客户端将重新启动",
+    "語言已切換，用戶端將重新啟動",
+    "Language changed, the client will restart",
+    "言語を切り替えました。クライアントを再起動します",
+    "언어가 변경되었습니다. 클라이언트를 다시 시작합니다",
+    "Idioma cambiado, el cliente se reiniciará",
+    "Langue modifiée, le client va redémarrer",
+    "Sprache geändert, der Client wird neu gestartet"
+  ],
+  "client.conn_detail": [
+    " 模型={model} GPU={gpu} STT={stt}",
+    " 模型={model} GPU={gpu} STT={stt}",
+    " Model={model} GPU={gpu} STT={stt}",
+    " モデル={model} GPU={gpu} STT={stt}",
+    " 모델={model} GPU={gpu} STT={stt}",
+    " Model={model} GPU={gpu} STT={stt}",
+    " Model={model} GPU={gpu} STT={stt}",
+    " Model={model} GPU={gpu} STT={stt}"
+  ],
+  "client.meta_first_audio": [
+    "首包 {seconds}s",
+    "首包 {seconds}s",
+    "First audio {seconds}s",
+    "初回応答 {seconds}s",
+    "첫 응답 {seconds}s",
+    "Primer audio {seconds}s",
+    "Premier audio {seconds}s",
+    "Erstes Audio {seconds}s"
+  ],
+  "client.meta_elapsed": [
+    "往返 {seconds}s",
+    "往返 {seconds}s",
+    "Round trip {seconds}s",
+    "往復 {seconds}s",
+    "왕복 {seconds}s",
+    "Ida y vuelta {seconds}s",
+    "Aller-retour {seconds}s",
+    "Roundtrip {seconds}s"
+  ],
+  "tts.title": [
+    "文本转语音导出",
+    "文字轉語音匯出",
+    "Text-to-Speech Export",
+    "テキスト読み上げ書き出し",
+    "텍스트 음성 변환 내보내기",
+    "Exportar texto a voz",
+    "Export de synthèse vocale",
+    "Text-zu-Sprache-Export"
+  ],
+  "tts.info": [
+    "当前连接：{proto}  {host}:{port}\n输入文字后服务端直接调用语音合成（不经过大模型），可试听并保存为 WAV 文件。",
+    "目前連線：{proto}  {host}:{port}\n輸入文字後伺服器直接呼叫語音合成（不經過大語言模型），可試聽並儲存為 WAV 檔案。",
+    "Current connection: {proto}  {host}:{port}\nAfter you enter text, the server calls speech synthesis directly (without the LLM); you can preview it and save it as a WAV file.",
+    "現在の接続：{proto}  {host}:{port}\n文字を入力すると、サーバーが（大規模言語モデルを介さず）直接音声合成を呼び出します。試聴して WAV ファイルとして保存できます。",
+    "현재 연결: {proto}  {host}:{port}\n텍스트를 입력하면 서버가 (대규모 언어 모델을 거치지 않고) 바로 음성 합성을 호출합니다. 미리 듣고 WAV 파일로 저장할 수 있습니다.",
+    "Conexión actual: {proto}  {host}:{port}\nTras introducir el texto, el servidor llama directamente a la síntesis de voz (sin pasar por el LLM); puedes escucharla y guardarla como archivo WAV.",
+    "Connexion actuelle : {proto}  {host}:{port}\nAprès avoir saisi le texte, le serveur appelle directement la synthèse vocale (sans passer par le LLM) ; vous pouvez l'écouter et l'enregistrer en fichier WAV.",
+    "Aktuelle Verbindung: {proto}  {host}:{port}\nNach der Texteingabe ruft der Server direkt die Sprachsynthese auf (ohne LLM); du kannst die Ausgabe anhören und als WAV-Datei speichern."
+  ],
+  "tts.placeholder": [
+    "在这里输入要合成的文字，例如：同学们，过马路一定要走斑马线，先站在路边看一看。",
+    "在這裡輸入要合成的文字，例如：同學們，過馬路一定要走斑馬線，先站在路邊看一看。",
+    "Enter the text to synthesize here, for example: Children, always cross the road at the zebra crossing, stop at the curb and look both ways first.",
+    "合成するテキストをここに入力します。例：みなさん、道路を渡るときは必ず横断歩道を渡りましょう。まず道の端に立って左右を確認してから渡ります。",
+    "합성할 텍스트를 여기에 입력하세요. 예: 어린이 여러분, 길을 건널 때는 꼭 횡단보도를 이용하세요. 먼저 길가에 서서 좌우를 살펴보세요.",
+    "Escribe aquí el texto que quieres sintetizar, por ejemplo: Niños, al cruzar la calle usen siempre el paso de cebra, párense primero en la orilla y miren a ambos lados.",
+    "Saisissez ici le texte à synthétiser, par exemple : Les enfants, pour traverser la route, prenez toujours le passage piéton, arrêtez-vous d'abord au bord du trottoir et regardez des deux côtés.",
+    "Gib hier den zu synthetisierenden Text ein, zum Beispiel: Kinder, überquert die Straße immer am Zebrastreifen, stellt euch zuerst an den Straßenrand und schaut nach beiden Seiten."
+  ],
+  "tts.preview": [
+    " 试听合成",
+    " 試聽合成",
+    " Preview",
+    " 合成を試聴",
+    " 합성 미리 듣기",
+    " Escuchar",
+    " Écouter",
+    " Anhören"
+  ],
+  "tts.export": [
+    " 导出 WAV",
+    " 匯出 WAV",
+    " Export WAV",
+    " WAV を書き出す",
+    " WAV 내보내기",
+    " Exportar WAV",
+    " Exporter WAV",
+    " WAV exportieren"
+  ],
+  "tts.stop": [
+    " 停止播放",
+    " 停止播放",
+    " Stop",
+    " 再生停止",
+    " 재생 중지",
+    " Detener",
+    " Arrêter",
+    " Stopp"
+  ],
+  "tts.chars": [
+    "{n} 字",
+    "{n} 字",
+    "{n} chars",
+    "{n} 文字",
+    "{n}자",
+    "{n} caracteres",
+    "{n} caractères",
+    "{n} Zeichen"
+  ],
+  "tts.need_text": [
+    "请先输入要合成的文字",
+    "請先輸入要合成的文字",
+    "Please enter the text to synthesize first",
+    "合成するテキストを入力してください",
+    "합성할 텍스트를 먼저 입력하세요",
+    "Introduce primero el texto que quieres sintetizar",
+    "Veuillez d'abord saisir le texte à synthétiser",
+    "Bitte zuerst den zu synthetisierenden Text eingeben"
+  ],
+  "tts.synth_play": [
+    "正在合成并播放...",
+    "正在合成並播放...",
+    "Synthesizing and playing...",
+    "合成して再生しています...",
+    "합성 후 재생 중...",
+    "Sintetizando y reproduciendo...",
+    "Synthèse et lecture...",
+    "Synthese und Wiedergabe..."
+  ],
+  "tts.synth_wait": [
+    "正在合成，请稍候...",
+    "正在合成，請稍候...",
+    "Synthesizing, please wait...",
+    "合成中です。しばらくお待ちください...",
+    "합성 중입니다. 잠시만 기다려 주세요...",
+    "Sintetizando, espera...",
+    "Synthèse en cours, patientez...",
+    "Synthese läuft, bitte warten..."
+  ],
+  "tts.result": [
+    "合成完成 · 音频 {dur}s · WAV {kb} KB",
+    "合成完成 · 音訊 {dur}s · WAV {kb} KB",
+    "Done · audio {dur}s · WAV {kb} KB",
+    "合成完了 · 音声 {dur}s · WAV {kb} KB",
+    "합성 완료 · 오디오 {dur}s · WAV {kb} KB",
+    "Listo · audio {dur}s · WAV {kb} KB",
+    "Terminé · audio {dur}s · WAV {kb} KB",
+    "Fertig · Audio {dur}s · WAV {kb} KB"
+  ],
+  "tts.cost": [
+    " · 合成耗时 {cost}s",
+    " · 合成耗時 {cost}s",
+    " · synthesis {cost}s",
+    " · 合成時間 {cost}s",
+    " · 합성 시간 {cost}s",
+    " · síntesis {cost}s",
+    " · synthèse {cost}s",
+    " · Synthese {cost}s"
+  ],
+  "tts.failed": [
+    "合成失败",
+    "合成失敗",
+    "Synthesis failed",
+    "合成に失敗しました",
+    "합성 실패",
+    "Error de síntesis",
+    "Échec de la synthèse",
+    "Synthese fehlgeschlagen"
+  ],
+  "tts.stopped": [
+    "已停止播放",
+    "已停止播放",
+    "Playback stopped",
+    "再生を停止しました",
+    "재생을 중지했습니다",
+    "Reproducción detenida",
+    "Lecture arrêtée",
+    "Wiedergabe gestoppt"
+  ],
+  "tts.save_dialog": [
+    "保存语音文件",
+    "儲存語音檔案",
+    "Save voice file",
+    "音声ファイルを保存",
+    "음성 파일 저장",
+    "Guardar archivo de voz",
+    "Enregistrer le fichier vocal",
+    "Sprachdatei speichern"
+  ],
+  "tts.save_filter": [
+    "WAV 音频 (*.wav)",
+    "WAV 音訊 (*.wav)",
+    "WAV audio (*.wav)",
+    "WAV 音声 (*.wav)",
+    "WAV 오디오 (*.wav)",
+    "Audio WAV (*.wav)",
+    "Audio WAV (*.wav)",
+    "WAV-Audio (*.wav)"
+  ],
+  "tts.saved": [
+    "已保存：{path}",
+    "已儲存：{path}",
+    "Saved: {path}",
+    "保存しました：{path}",
+    "저장됨: {path}",
+    "Guardado: {path}",
+    "Enregistré : {path}",
+    "Gespeichert: {path}"
+  ],
+  "tts.save_failed": [
+    "保存失败",
+    "儲存失敗",
+    "Save failed",
+    "保存に失敗しました",
+    "저장 실패",
+    "Error al guardar",
+    "Échec de l'enregistrement",
+    "Speichern fehlgeschlagen"
+  ],
+  "help.title": [
+    "使用说明 · EchoLearn 回声学堂",
+    "使用說明 · EchoLearn 回聲學堂",
+    "Help · EchoLearn",
+    "使い方 · EchoLearn エコー学堂",
+    "사용 안내 · EchoLearn 에코학당",
+    "Help · EchoLearn",
+    "Help · EchoLearn",
+    "Help · EchoLearn"
+  ],
+  "help.h_usage": [
+    "一、基本使用",
+    "一、基本使用",
+    "1. Basic usage",
+    "1. 基本的な使い方",
+    "1. 기본 사용",
+    "1. Uso básico",
+    "1. Utilisation de base",
+    "1. Grundlegende Bedienung"
+  ],
+  "help.usage": [
+    "1. 选择接入协议（HTTP / TCP / UDP），填写服务端地址与端口；端口默认 HTTP=8000、TCP=8001、UDP=8002。\n2. 点「测试连接」，状态显示「连接正常」即成功。\n3. 按住「按住说话」说话，松开自动发送；也可以直接输入文字发送，或「发送音频文件」。\n4. 人声下拉来自服务端清单，对话与语音导出都用它；「服务器默认」由服务端决定。",
+    "1. 選擇連線協定（HTTP / TCP / UDP），填寫伺服器位址與連接埠；連接埠預設 HTTP=8000、TCP=8001、UDP=8002。\n2. 點「測試連線」，狀態顯示「連線正常」即成功。\n3. 按住「按住說話」說話，放開自動傳送；也可以直接輸入文字傳送，或「傳送音訊檔案」。\n4. 人聲下拉選單來自伺服器清單，對話與語音匯出都用它；「伺服器預設」由伺服器決定。",
+    "1. Choose the protocol (HTTP / TCP / UDP) and enter the server address and port; the defaults are HTTP=8000, TCP=8001, UDP=8002.\n2. Click \"Test\" and wait until the status shows \"Connection OK\".\n3. Hold \"Hold to talk\" while speaking and release to send automatically; you can also type text and send it, or use \"Send audio file\".\n4. The voice dropdown comes from the server voice list and is used for both chat and voice export; \"Server default\" is decided by the server.",
+    "1. 接続プロトコル（HTTP / TCP / UDP）を選び、サーバーアドレスとポートを入力します。ポートの既定値は HTTP=8000、TCP=8001、UDP=8002 です。\n2. 「接続テスト」を押し、状態が「接続正常」と表示されれば成功です。\n3. 「押して話す」を押したまま話し、離すと自動で送信されます。テキストを直接入力して送信することも、「音声ファイルを送信」することもできます。\n4. ボイスの選択肢はサーバーの一覧から取得され、対話と音声書き出しの両方で使われます。「サーバーのデフォルト」はサーバー側が決定します。",
+    "1. 접속 프로토콜(HTTP / TCP / UDP)을 선택하고 서버 주소와 포트를 입력하세요. 기본 포트는 HTTP=8000, TCP=8001, UDP=8002입니다.\n2. 「연결 테스트」를 누르고 상태가 「연결 정상」으로 표시되면 성공입니다.\n3. 「눌러서 말하기」를 누른 채 말하고 떼면 자동으로 전송됩니다. 텍스트를 직접 입력해 전송하거나 「오디오 파일 전송」을 사용할 수도 있습니다.\n4. 음성 목록은 서버 목록에서 가져오며 대화와 음성 내보내기 모두에 사용됩니다. 「서버 기본값」은 서버가 결정합니다.",
+    "1. Elige el protocolo (HTTP / TCP / UDP) e indica la dirección y el puerto del servidor; los valores por defecto son HTTP=8000, TCP=8001, UDP=8002.\n2. Pulsa \"Probar\" y espera a que el estado muestre \"Conexión correcta\".\n3. Mantén pulsado \"Mantén para hablar\" mientras hablas y suéltalo para enviar automáticamente; también puedes escribir texto y enviarlo, o usar \"Enviar archivo de audio\".\n4. La lista de voces procede del servidor y se usa tanto en el chat como en la exportación de voz; \"Predeterminada del servidor\" la decide el servidor.",
+    "1. Choisissez le protocole (HTTP / TCP / UDP) et indiquez l'adresse et le port du serveur ; par défaut HTTP=8000, TCP=8001, UDP=8002.\n2. Cliquez sur \"Tester\" et attendez que l'état affiche \"Connexion OK\".\n3. Maintenez \"Maintenir pour parler\" pendant que vous parlez, puis relâchez pour envoyer automatiquement ; vous pouvez aussi saisir du texte et l'envoyer, ou utiliser \"Envoyer un fichier audio\".\n4. La liste déroulante des voix provient du serveur et sert au chat comme à l'export de voix ; \"Par défaut du serveur\" est décidé par le serveur.",
+    "1. Protokoll wählen (HTTP / TCP / UDP) und Serveradresse sowie Port eintragen; Standard ist HTTP=8000, TCP=8001, UDP=8002.\n2. Auf \"Testen\" klicken und warten, bis der Status \"Verbindung OK\" zeigt.\n3. Während des Sprechens \"Zum Sprechen halten\" gedrückt halten und zum Senden loslassen; du kannst auch Text eingeben und senden oder \"Audiodatei senden\" verwenden.\n4. Die Stimmenliste stammt vom Server und wird für Chat und Sprach-Export verwendet; \"Serverstandard\" legt der Server fest."
+  ],
+  "help.h_api": [
+    "二、接口一览",
+    "二、介面一覽",
+    "2. API overview",
+    "2. API 一覧",
+    "2. API 목록",
+    "2. Resumen de la API",
+    "2. Aperçu de l'API",
+    "2. API-Übersicht"
+  ],
+  "help.api": [
+    "HTTP：GET /health 健康检查；POST /api/v1/chat 音频对话；POST /api/v1/chat/text 文本对话；POST /api/v1/tts 文本转语音；GET /api/v1/voices 人声列表。加 ?stream=1 返回流式帧，?binary=1 直接下载 WAV。\nTCP：帧格式 [4字节大端 meta 长度][UTF-8 JSON][payload]，cmd 可选 ping / voices / tts。\nUDP：包头 QVC1 + 类型 + txid；8=文本对话，9=文本转语音，10=人声列表。\n流式帧顺序：transcript → reply → (sentence + audio)* → end。sentence 帧带当前句文字，可边播边上屏。",
+    "HTTP：GET /health 健康檢查；POST /api/v1/chat 音訊對話；POST /api/v1/chat/text 文字對話；POST /api/v1/tts 文字轉語音；GET /api/v1/voices 人聲清單。加 ?stream=1 回傳串流訊框，?binary=1 直接下載 WAV。\nTCP：訊框格式 [4位元組大端 meta 長度][UTF-8 JSON][payload]，cmd 可選 ping / voices / tts。\nUDP：封包頭 QVC1 + 類型 + txid；8=文字對話，9=文字轉語音，10=人聲清單。\n串流訊框順序：transcript → reply → (sentence + audio)* → end。sentence 訊框帶目前句文字，可邊播邊顯示。",
+    "HTTP: GET /health health check; POST /api/v1/chat audio chat; POST /api/v1/chat/text text chat; POST /api/v1/tts text to speech; GET /api/v1/voices voice list. Add ?stream=1 to get streaming frames, ?binary=1 to download the WAV directly.\nTCP: frame format [4-byte big-endian meta length][UTF-8 JSON][payload], cmd can be ping / voices / tts.\nUDP: header QVC1 + type + txid; 8=text chat, 9=text to speech, 10=voice list.\nStreaming frame order: transcript → reply → (sentence + audio)* → end. The sentence frame carries the current sentence text, so it can be shown while playing.",
+    "HTTP：GET /health ヘルスチェック；POST /api/v1/chat 音声対話；POST /api/v1/chat/text テキスト対話；POST /api/v1/tts テキスト読み上げ；GET /api/v1/voices ボイス一覧。?stream=1 を付けるとストリーミングフレームを返し、?binary=1 を付けると WAV を直接ダウンロードします。\nTCP：フレーム形式 [4バイトビッグエンディアン meta 長][UTF-8 JSON][payload]、cmd は ping / voices / tts を選択できます。\nUDP：パケットヘッダー QVC1 + 種類 + txid、8=テキスト対話、9=テキスト読み上げ、10=ボイス一覧。\nストリーミングフレームの順序：transcript → reply → (sentence + audio)* → end。sentence フレームには現在の文のテキストが入り、再生しながら画面に表示できます。",
+    "HTTP: GET /health 상태 확인, POST /api/v1/chat 음성 대화, POST /api/v1/chat/text 텍스트 대화, POST /api/v1/tts 텍스트 음성 변환, GET /api/v1/voices 음성 목록. ?stream=1을 붙이면 스트리밍 프레임을 반환하고, ?binary=1을 붙이면 WAV를 바로 다운로드합니다.\nTCP: 프레임 형식 [4바이트 빅엔디언 meta 길이][UTF-8 JSON][payload], cmd는 ping / voices / tts 중 선택할 수 있습니다.\nUDP: 패킷 헤더 QVC1 + 유형 + txid, 8=텍스트 대화, 9=텍스트 음성 변환, 10=음성 목록.\n스트리밍 프레임 순서: transcript → reply → (sentence + audio)* → end. sentence 프레임에는 현재 문장 텍스트가 들어 있어 재생하면서 화면에 표시할 수 있습니다.",
+    "HTTP: GET /health comprobación de estado; POST /api/v1/chat conversación de audio; POST /api/v1/chat/text conversación de texto; POST /api/v1/tts texto a voz; GET /api/v1/voices lista de voces. Añade ?stream=1 para recibir tramas en streaming y ?binary=1 para descargar el WAV directamente.\nTCP: formato de trama [longitud del meta en 4 bytes big-endian][JSON UTF-8][payload], cmd puede ser ping / voices / tts.\nUDP: cabecera QVC1 + tipo + txid; 8=conversación de texto, 9=texto a voz, 10=lista de voces.\nOrden de las tramas en streaming: transcript → reply → (sentence + audio)* → end. La trama sentence incluye el texto de la frase actual y puede mostrarse mientras se reproduce.",
+    "HTTP : GET /health vérification d'état ; POST /api/v1/chat conversation audio ; POST /api/v1/chat/text conversation texte ; POST /api/v1/tts synthèse vocale ; GET /api/v1/voices liste des voix. Ajoutez ?stream=1 pour recevoir des trames en streaming, ?binary=1 pour télécharger directement le WAV.\nTCP : format de trame [longueur meta sur 4 octets big-endian][JSON UTF-8][payload], cmd peut valoir ping / voices / tts.\nUDP : en-tête QVC1 + type + txid ; 8=conversation texte, 9=synthèse vocale, 10=liste des voix.\nOrdre des trames en streaming : transcript → reply → (sentence + audio)* → end. La trame sentence contient le texte de la phrase en cours et peut être affichée pendant la lecture.",
+    "HTTP: GET /health Statusprüfung; POST /api/v1/chat Audio-Chat; POST /api/v1/chat/text Text-Chat; POST /api/v1/tts Text zu Sprache; GET /api/v1/voices Stimmenliste. Mit ?stream=1 werden Streaming-Frames geliefert, mit ?binary=1 wird die WAV direkt heruntergeladen.\nTCP: Frame-Format [4 Byte Big-Endian Meta-Länge][UTF-8 JSON][payload], cmd kann ping / voices / tts sein.\nUDP: Header QVC1 + Typ + txid; 8=Text-Chat, 9=Text zu Sprache, 10=Stimmenliste.\nReihenfolge der Streaming-Frames: transcript → reply → (sentence + audio)* → end. Das sentence-Frame enthält den Text des aktuellen Satzes und kann während der Wiedergabe angezeigt werden."
+  ],
+  "help.h_tips": [
+    "三、常见问题",
+    "三、常見問題",
+    "3. FAQ",
+    "3. よくある質問",
+    "3. 자주 묻는 질문",
+    "3. Preguntas frecuentes",
+    "3. Questions fréquentes",
+    "3. Häufige Fragen"
+  ],
+  "help.tips": [
+    "服务端没启动、端口被占用或防火墙拦截时，会显示「连接失败」。\n换成局域网其它机器时，服务端监听地址要选 0.0.0.0，客户端填服务端的 IP。\n声音断断续续时，勾选「整段播放」；首次请求较慢属于模型预热。",
+    "伺服器未啟動、連接埠被占用或防火牆阻擋時，會顯示「連線失敗」。\n改用區域網路其他機器時，伺服器監聽位址要選 0.0.0.0，用戶端填伺服器的 IP。\n聲音斷斷續續時，勾選「整段播放」；首次請求較慢屬於模型預熱。",
+    "If the server is not running, the port is taken or a firewall blocks it, \"Connection failed\" is shown.\nWhen using another machine on the LAN, set the server listen address to 0.0.0.0 and enter the server IP in the client.\nIf the audio is choppy, tick \"Play whole reply (smoother)\"; a slower first request is normal model warm-up.",
+    "サーバーが起動していない、ポートが使用中、またはファイアウォールで遮断されている場合は「接続失敗」と表示されます。\nLAN 内の別の PC に切り替える場合は、サーバーのリッスンアドレスを 0.0.0.0 にし、クライアントにはサーバーの IP を入力してください。\n音が途切れる場合は「全文をまとめて再生」にチェックしてください。初回リクエストが遅いのはモデルのウォームアップによるものです。",
+    "서버가 실행되지 않았거나 포트가 사용 중이거나 방화벽에 막혀 있으면 「연결 실패」가 표시됩니다.\n같은 LAN의 다른 PC로 바꿀 때는 서버의 수신 주소를 0.0.0.0으로 선택하고 클라이언트에는 서버 IP를 입력하세요.\n소리가 끊길 때는 「전체 재생」을 체크하세요. 첫 요청이 느린 것은 모델 워밍업 때문입니다.",
+    "Si el servidor no está iniciado, el puerto está ocupado o un cortafuegos lo bloquea, se muestra \"Error de conexión\".\nSi usas otra máquina de la red local, pon la dirección de escucha del servidor en 0.0.0.0 y escribe la IP del servidor en el cliente.\nSi el audio se corta, marca \"Reproducir todo (más fluido)\"; la primera petición suele ser más lenta por el calentamiento del modelo.",
+    "Si le serveur n'est pas démarré, si le port est occupé ou si un pare-feu le bloque, \"Échec de connexion\" s'affiche.\nPour utiliser une autre machine du réseau local, réglez l'adresse d'écoute du serveur sur 0.0.0.0 et indiquez l'IP du serveur dans le client.\nSi le son est saccadé, cochez \"Lire en entier (plus fluide)\" ; une première requête plus lente correspond au préchauffage du modèle.",
+    "Wenn der Server nicht läuft, der Port belegt ist oder eine Firewall blockt, erscheint \"Verbindung fehlgeschlagen\".\nBei einer anderen Maschine im LAN muss die Listen-Adresse des Servers 0.0.0.0 sein und im Client die IP des Servers eingetragen werden.\nBei abgehacktem Ton \"Ganze Antwort abspielen (flüssiger)\" aktivieren; eine langsamere erste Anfrage ist normales Modell-Warmup."
+  ],
+  "server.title": [
+    "EchoLearn 回声学堂 · 服务端",
+    "EchoLearn 回聲學堂 · 伺服器",
+    "EchoLearn · Voice Server",
+    "EchoLearn エコー学堂 · サーバー",
+    "EchoLearn 에코학당 · 서버",
+    "EchoLearn · Voice Server",
+    "EchoLearn · Voice Server",
+    "EchoLearn · Voice Server"
+  ],
+  "server.head": [
+    "回声学堂 · 语音对话服务端",
+    "回聲學堂 · 語音對話伺服器",
+    "Voice Chat Server",
+    "エコー学堂 · 音声対話サーバー",
+    "에코학당 · 음성 대화 서버",
+    "Voice Chat Server",
+    "Voice Chat Server",
+    "Voice Chat Server"
+  ],
+  "server.help_btn": [
+    "使用说明",
+    "使用說明",
+    "Help",
+    "使い方",
+    "사용 안내",
+    "Ayuda",
+    "Aide",
+    "Hilfe"
+  ],
+  "server.card_settings": [
+    "服务设置",
+    "服務設定",
+    "Settings",
+    "サービス設定",
+    "서비스 설정",
+    "Ajustes",
+    "Paramètres",
+    "Einstellungen"
+  ],
+  "server.cfg": [
+    "配置文件",
+    "設定檔",
+    "Config file",
+    "設定ファイル",
+    "설정 파일",
+    "Archivo de configuración",
+    "Fichier de configuration",
+    "Konfigurationsdatei"
+  ],
+  "server.protocols": [
+    "协议",
+    "協定",
+    "Protocols",
+    "プロトコル",
+    "프로토콜",
+    "Protocolos",
+    "Protocoles",
+    "Protokolle"
+  ],
+  "server.ports": [
+    "端口",
+    "連接埠",
+    "Ports",
+    "ポート",
+    "포트",
+    "Puertos",
+    "Ports",
+    "Ports"
+  ],
+  "server.host": [
+    "监听地址",
+    "監聽位址",
+    "Listen address",
+    "リッスンアドレス",
+    "수신 주소",
+    "Dirección de escucha",
+    "Adresse d'écoute",
+    "Listen-Adresse"
+  ],
+  "server.voice": [
+    "默认人声",
+    "預設人聲",
+    "Default voice",
+    "既定のボイス",
+    "기본 음성",
+    "Voz predeterminada",
+    "Voix par défaut",
+    "Standardstimme"
+  ],
+  "server.start": [
+    "启动服务",
+    "啟動服務",
+    "Start server",
+    "サービス開始",
+    "서비스 시작",
+    "Iniciar servidor",
+    "Démarrer le serveur",
+    "Server starten"
+  ],
+  "server.stop": [
+    "停止服务",
+    "停止服務",
+    "Stop server",
+    "サービス停止",
+    "서비스 중지",
+    "Detener servidor",
+    "Arrêter le serveur",
+    "Server stoppen"
+  ],
+  "server.card_status": [
+    "运行状态",
+    "執行狀態",
+    "Status",
+    "稼働状況",
+    "실행 상태",
+    "Estado",
+    "État",
+    "Status"
+  ],
+  "server.state_idle": [
+    "未启动",
+    "未啟動",
+    "Not started",
+    "未起動",
+    "중지됨",
+    "No iniciado",
+    "Non démarré",
+    "Nicht gestartet"
+  ],
+  "server.state_running": [
+    "服务运行中",
+    "服務執行中",
+    "Server running",
+    "サービス稼働中",
+    "서비스 실행 중",
+    "Servidor en ejecución",
+    "Serveur en cours",
+    "Server läuft"
+  ],
+  "server.state_stopping": [
+    "正在停止 ...",
+    "正在停止 ...",
+    "Stopping ...",
+    "停止しています ...",
+    "중지 중 ...",
+    "Deteniendo ...",
+    "Arrêt en cours ...",
+    "Wird gestoppt ..."
+  ],
+  "server.addr": [
+    "地址",
+    "位址",
+    "Address",
+    "アドレス",
+    "주소",
+    "Dirección",
+    "Adresse",
+    "Adresse"
+  ],
+  "server.card_test": [
+    "自测（本机 HTTP 接口）",
+    "自我測試（本機 HTTP 介面）",
+    "Self-test (local HTTP API)",
+    "セルフテスト（ローカル HTTP インターフェース）",
+    "자가 테스트(로컬 HTTP 인터페이스)",
+    "Autoprueba (API HTTP local)",
+    "Auto-test (API HTTP locale)",
+    "Selbsttest (lokale HTTP-API)"
+  ],
+  "server.test_placeholder": [
+    "输入文字后回车，走本机 HTTP 接口自测",
+    "輸入文字後按 Enter，透過本機 HTTP 介面自我測試",
+    "Type text and press Enter to self-test through the local HTTP API",
+    "テキストを入力して Enter を押すと、ローカル HTTP インターフェースでセルフテストします",
+    "텍스트를 입력하고 Enter를 누르면 로컬 HTTP 인터페이스로 자가 테스트합니다",
+    "Escribe el texto y pulsa Intro para probar con la API HTTP local",
+    "Saisissez du texte et appuyez sur Entrée pour tester via l'API HTTP locale",
+    "Text eingeben und Enter drücken für den Selbsttest über die lokale HTTP-API"
+  ],
+  "server.talk": [
+    "按住说话",
+    "按住說話",
+    "Hold to talk",
+    "押して話す",
+    "눌러서 말하기",
+    "Mantén para hablar",
+    "Maintenir pour parler",
+    "Zum Sprechen halten"
+  ],
+  "server.test_idle": [
+    "状态：空闲",
+    "狀態：閒置",
+    "Status: idle",
+    "状態：待機中",
+    "상태: 대기 중",
+    "Estado: inactivo",
+    "État : inactif",
+    "Status: Leerlauf"
+  ],
+  "server.test_status": [
+    "状态：{text}",
+    "狀態：{text}",
+    "Status: {text}",
+    "状態：{text}",
+    "상태: {text}",
+    "Estado: {text}",
+    "État : {text}",
+    "Status: {text}"
+  ],
+  "server.card_log": [
+    "运行日志",
+    "執行紀錄",
+    "Log",
+    "実行ログ",
+    "실행 로그",
+    "Registro",
+    "Journal",
+    "Protokoll"
+  ],
+  "server.ready_log": [
+    "就绪。选择配置后点「启动服务」。",
+    "就緒。選擇設定後點「啟動服務」。",
+    "Ready. Select a config and click \"Start server\".",
+    "準備完了。設定を選んで「サービス開始」を押してください。",
+    "준비됨. 설정을 선택한 뒤 「서비스 시작」을 누르세요.",
+    "Listo. Elige una configuración y pulsa \"Iniciar servidor\".",
+    "Prêt. Choisissez une configuration et cliquez sur \"Démarrer le serveur\".",
+    "Bereit. Konfiguration wählen und auf \"Server starten\" klicken."
+  ],
+  "server.lang_restart": [
+    "语言已切换：下次启动服务端窗口时生效",
+    "語言已切換：下次啟動伺服器視窗時生效",
+    "Language changed: takes effect the next time the server window starts",
+    "言語を切り替えました：次にサーバー画面を起動したときに反映されます",
+    "언어가 변경되었습니다: 다음에 서버 창을 시작할 때 적용됩니다",
+    "Idioma cambiado: se aplicará la próxima vez que se inicie la ventana del servidor",
+    "Langue modifiée : prendra effet au prochain démarrage de la fenêtre serveur",
+    "Sprache geändert: wirkt beim nächsten Start des Serverfensters"
+  ],
+  "server.help_text": [
+    "EchoLearn 回声学堂 · 语音对话服务端\n\n一、启动\n  1) 选择配置文件：config.yaml（大显存）/ config.8gb.yaml（8G 显存）/ config.8gb-lite.yaml（显存紧张，Piper 音色）\n  2) 勾选协议，确认端口，点「启动服务」\n  3) 状态变为「服务运行中」即成功，右侧日志会显示各模型加载耗时\n\n二、HTTP 接口\n  GET  /health                          健康检查\n  POST /api/v1/chat                     请求体=16k 单声道 PCM16 或 WAV；返回 JSON\n  POST /api/v1/chat/text                JSON {\"session_id\":\"u1\",\"text\":\"你好\"}\n  POST /api/v1/tts                      纯文本转语音，?binary=1 直接下载 WAV\n  GET  /api/v1/voices                   可用人声列表\n  加 ?stream=1 返回流式帧：transcript → reply → (sentence + audio)* → end\n\n三、TCP（Unity 低延迟推荐）\n  帧格式：[4字节大端 meta 长度][UTF-8 JSON][payload]\n  文本请求：{\"session_id\":\"u1\",\"mode\":\"text\",\"text\":\"你好\",\"stream\":true}\n  语音请求：{\"session_id\":\"u1\",\"sample_rate\":16000,\"stream\":true,\"payload_len\":N} + PCM16\n\n四、自测\n  输入文字回车，或按住「按住说话」，走本机 HTTP 接口并播放回复语音；\n  能听到声音说明 STT → LLM → TTS 整条链路正常。",
+    "EchoLearn 回聲學堂 · 語音對話伺服器\n\n一、啟動\n  1) 選擇設定檔：config.yaml（大顯存）/ config.8gb.yaml（8G 顯存）/ config.8gb-lite.yaml（顯存吃緊，Piper 音色）\n  2) 勾選協定，確認連接埠，點「啟動服務」\n  3) 狀態變為「服務執行中」即成功，右側紀錄會顯示各模型載入耗時\n\n二、HTTP 介面\n  GET  /health                          健康檢查\n  POST /api/v1/chat                     請求內容=16k 單聲道 PCM16 或 WAV；回傳 JSON\n  POST /api/v1/chat/text                JSON {\"session_id\":\"u1\",\"text\":\"你好\"}\n  POST /api/v1/tts                      純文字轉語音，?binary=1 直接下載 WAV\n  GET  /api/v1/voices                   可用人聲清單\n  加 ?stream=1 回傳串流訊框：transcript → reply → (sentence + audio)* → end\n\n三、TCP（Unity 低延遲推薦）\n  訊框格式：[4位元組大端 meta 長度][UTF-8 JSON][payload]\n  文字請求：{\"session_id\":\"u1\",\"mode\":\"text\",\"text\":\"你好\",\"stream\":true}\n  語音請求：{\"session_id\":\"u1\",\"sample_rate\":16000,\"stream\":true,\"payload_len\":N} + PCM16\n\n四、自我測試\n  輸入文字按 Enter，或按住「按住說話」，透過本機 HTTP 介面並播放回覆語音；\n  能聽到聲音表示 STT → LLM → TTS 整條鏈路正常。",
+    "EchoLearn · Voice Server\n\n1. Start\n  1) Choose a config file: config.yaml (large VRAM) / config.8gb.yaml (8 GB VRAM) / config.8gb-lite.yaml (tight VRAM, Piper voices)\n  2) Tick the protocols, confirm the ports, click \"Start server\"\n  3) Success when the status shows \"Server running\"; the log on the right shows the load time of each model\n\n2. HTTP API\n  GET  /health                          Health check\n  POST /api/v1/chat                     Body = 16k mono PCM16 or WAV; returns JSON\n  POST /api/v1/chat/text                JSON {\"session_id\":\"u1\",\"text\":\"Hello\"}\n  POST /api/v1/tts                      Plain text to speech, ?binary=1 downloads the WAV directly\n  GET  /api/v1/voices                   Available voices\n  Add ?stream=1 for streaming frames: transcript → reply → (sentence + audio)* → end\n\n3. TCP (recommended for low latency in Unity)\n  Frame format: [4-byte big-endian meta length][UTF-8 JSON][payload]\n  Text request: {\"session_id\":\"u1\",\"mode\":\"text\",\"text\":\"Hello\",\"stream\":true}\n  Voice request: {\"session_id\":\"u1\",\"sample_rate\":16000,\"stream\":true,\"payload_len\":N} + PCM16\n\n4. Self-test\n  Type text and press Enter, or hold \"Hold to talk\", to call the local HTTP API and play the reply audio;\n  if you hear sound, the whole STT → LLM → TTS chain works.",
+    "EchoLearn エコー学堂 · 音声対話サーバー\n\n1. 起動\n  1) 設定ファイルを選択：config.yaml（大容量 VRAM）/ config.8gb.yaml（8G VRAM）/ config.8gb-lite.yaml（VRAM が少ない場合、Piper ボイス）\n  2) プロトコルにチェックを入れ、ポートを確認して「サービス開始」を押します\n  3) 状態が「サービス稼働中」になれば成功です。右側のログに各モデルの読み込み時間が表示されます\n\n2. HTTP インターフェース\n  GET  /health                          ヘルスチェック\n  POST /api/v1/chat                     リクエスト本文=16k モノラル PCM16 または WAV、JSON を返します\n  POST /api/v1/chat/text                JSON {\"session_id\":\"u1\",\"text\":\"こんにちは\"}\n  POST /api/v1/tts                      プレーンテキストの音声合成、?binary=1 で WAV を直接ダウンロード\n  GET  /api/v1/voices                   利用可能なボイス一覧\n  ?stream=1 を付けるとストリーミングフレームを返します：transcript → reply → (sentence + audio)* → end\n\n3. TCP（Unity の低遅延向け推奨）\n  フレーム形式：[4バイトビッグエンディアン meta 長][UTF-8 JSON][payload]\n  テキストリクエスト：{\"session_id\":\"u1\",\"mode\":\"text\",\"text\":\"こんにちは\",\"stream\":true}\n  音声リクエスト：{\"session_id\":\"u1\",\"sample_rate\":16000,\"stream\":true,\"payload_len\":N} + PCM16\n\n4. セルフテスト\n  テキストを入力して Enter、または「押して話す」を押したまま話すと、ローカル HTTP インターフェース経由で返信音声を再生します。\n  音が聞こえれば STT → LLM → TTS の一連の経路は正常です。",
+    "EchoLearn 에코학당 · 음성 대화 서버\n\n1. 시작\n  1) 설정 파일 선택: config.yaml(대용량 VRAM) / config.8gb.yaml(8G VRAM) / config.8gb-lite.yaml(VRAM 부족, Piper 음색)\n  2) 프로토콜을 체크하고 포트를 확인한 뒤 「서비스 시작」을 누릅니다\n  3) 상태가 「서비스 실행 중」이 되면 성공이며, 오른쪽 로그에 각 모델 로딩 시간이 표시됩니다\n\n2. HTTP 인터페이스\n  GET  /health                          상태 확인\n  POST /api/v1/chat                     요청 본문=16k 모노 PCM16 또는 WAV, JSON 반환\n  POST /api/v1/chat/text                JSON {\"session_id\":\"u1\",\"text\":\"안녕하세요\"}\n  POST /api/v1/tts                      순수 텍스트 음성 변환, ?binary=1이면 WAV 바로 다운로드\n  GET  /api/v1/voices                   사용 가능한 음성 목록\n  ?stream=1을 붙이면 스트리밍 프레임 반환: transcript → reply → (sentence + audio)* → end\n\n3. TCP (Unity 저지연 권장)\n  프레임 형식: [4바이트 빅엔디언 meta 길이][UTF-8 JSON][payload]\n  텍스트 요청: {\"session_id\":\"u1\",\"mode\":\"text\",\"text\":\"안녕하세요\",\"stream\":true}\n  음성 요청: {\"session_id\":\"u1\",\"sample_rate\":16000,\"stream\":true,\"payload_len\":N} + PCM16\n\n4. 자가 테스트\n  텍스트를 입력하고 Enter를 누르거나 「눌러서 말하기」를 누른 채 말하면 로컬 HTTP 인터페이스를 통해 답변 음성을 재생합니다.\n  소리가 들리면 STT → LLM → TTS 전체 경로가 정상입니다.",
+    "EchoLearn · Voice Server\n\n1. Inicio\n  1) Elige un archivo de configuración: config.yaml (VRAM amplia) / config.8gb.yaml (8 GB de VRAM) / config.8gb-lite.yaml (VRAM ajustada, voces Piper)\n  2) Marca los protocolos, confirma los puertos y pulsa \"Iniciar servidor\"\n  3) El éxito se muestra cuando el estado pasa a \"Servidor en ejecución\"; el registro de la derecha muestra el tiempo de carga de cada modelo\n\n2. API HTTP\n  GET  /health                          Comprobación de estado\n  POST /api/v1/chat                     Cuerpo = PCM16 mono de 16k o WAV; devuelve JSON\n  POST /api/v1/chat/text                JSON {\"session_id\":\"u1\",\"text\":\"Hola\"}\n  POST /api/v1/tts                      Texto plano a voz, ?binary=1 descarga el WAV directamente\n  GET  /api/v1/voices                   Voces disponibles\n  Añade ?stream=1 para recibir tramas en streaming: transcript → reply → (sentence + audio)* → end\n\n3. TCP (recomendado para baja latencia en Unity)\n  Formato de trama: [longitud del meta en 4 bytes big-endian][JSON UTF-8][payload]\n  Petición de texto: {\"session_id\":\"u1\",\"mode\":\"text\",\"text\":\"Hola\",\"stream\":true}\n  Petición de voz: {\"session_id\":\"u1\",\"sample_rate\":16000,\"stream\":true,\"payload_len\":N} + PCM16\n\n4. Autoprueba\n  Escribe texto y pulsa Intro, o mantén \"Mantén para hablar\", para llamar a la API HTTP local y reproducir el audio de respuesta;\n  si oyes sonido, toda la cadena STT → LLM → TTS funciona.",
+    "EchoLearn · Voice Server\n\n1. Démarrage\n  1) Choisissez un fichier de configuration : config.yaml (VRAM importante) / config.8gb.yaml (8 Go de VRAM) / config.8gb-lite.yaml (VRAM limitée, voix Piper)\n  2) Cochez les protocoles, confirmez les ports, cliquez sur \"Démarrer le serveur\"\n  3) Le succès est affiché quand l'état passe à \"Serveur en cours\" ; le journal de droite indique le temps de chargement de chaque modèle\n\n2. API HTTP\n  GET  /health                          Vérification d'état\n  POST /api/v1/chat                     Corps = PCM16 mono 16k ou WAV ; renvoie du JSON\n  POST /api/v1/chat/text                JSON {\"session_id\":\"u1\",\"text\":\"Bonjour\"}\n  POST /api/v1/tts                      Texte brut vers la voix, ?binary=1 télécharge directement le WAV\n  GET  /api/v1/voices                   Voix disponibles\n  Ajoutez ?stream=1 pour des trames en streaming : transcript → reply → (sentence + audio)* → end\n\n3. TCP (recommandé pour une faible latence sous Unity)\n  Format de trame : [longueur meta sur 4 octets big-endian][JSON UTF-8][payload]\n  Requête texte : {\"session_id\":\"u1\",\"mode\":\"text\",\"text\":\"Bonjour\",\"stream\":true}\n  Requête vocale : {\"session_id\":\"u1\",\"sample_rate\":16000,\"stream\":true,\"payload_len\":N} + PCM16\n\n4. Auto-test\n  Saisissez du texte et appuyez sur Entrée, ou maintenez \"Maintenir pour parler\", pour appeler l'API HTTP locale et lire l'audio de la réponse ;\n  si vous entendez du son, toute la chaîne STT → LLM → TTS fonctionne.",
+    "EchoLearn · Voice Server\n\n1. Start\n  1) Konfigurationsdatei wählen: config.yaml (viel VRAM) / config.8gb.yaml (8 GB VRAM) / config.8gb-lite.yaml (wenig VRAM, Piper-Stimmen)\n  2) Protokolle anhaken, Ports prüfen, auf \"Server starten\" klicken\n  3) Erfolg, sobald der Status \"Server läuft\" zeigt; das Protokoll rechts zeigt die Ladezeit der einzelnen Modelle\n\n2. HTTP-API\n  GET  /health                          Statusprüfung\n  POST /api/v1/chat                     Body = 16k Mono PCM16 oder WAV; liefert JSON\n  POST /api/v1/chat/text                JSON {\"session_id\":\"u1\",\"text\":\"Hallo\"}\n  POST /api/v1/tts                      Reiner Text zu Sprache, ?binary=1 lädt die WAV direkt herunter\n  GET  /api/v1/voices                   Verfügbare Stimmen\n  Mit ?stream=1 kommen Streaming-Frames: transcript → reply → (sentence + audio)* → end\n\n3. TCP (empfohlen für niedrige Latenz in Unity)\n  Frame-Format: [4 Byte Big-Endian Meta-Länge][UTF-8 JSON][payload]\n  Text-Anfrage: {\"session_id\":\"u1\",\"mode\":\"text\",\"text\":\"Hallo\",\"stream\":true}\n  Sprach-Anfrage: {\"session_id\":\"u1\",\"sample_rate\":16000,\"stream\":true,\"payload_len\":N} + PCM16\n\n4. Selbsttest\n  Text eingeben und Enter drücken oder \"Zum Sprechen halten\" gedrückt halten, um die lokale HTTP-API aufzurufen und die Antwort abzuspielen;\n  wenn du Ton hörst, funktioniert die ganze Kette STT → LLM → TTS."
+  ],
+  "model.label": [
+    "对话模型",
+    "對話模型",
+    "Chat model",
+    "対話モデル",
+    "대화 모델",
+    "Modelo de chat",
+    "Modèle de dialogue",
+    "Sprachmodell"
+  ],
+  "model.manage": [
+    "模型管理",
+    "模型管理",
+    "Models",
+    "モデル管理",
+    "모델 관리",
+    "Modelos",
+    "Modèles",
+    "Modelle"
+  ],
+  "model.title": [
+    "模型管理",
+    "模型管理",
+    "Model manager",
+    "モデル管理",
+    "모델 관리",
+    "Gestor de modelos",
+    "Gestionnaire de modèles",
+    "Modellverwaltung"
+  ],
+  "model.dir_hint": [
+    "下载目录：{dir}",
+    "下載目錄：{dir}",
+    "Download folder: {dir}",
+    "保存先：{dir}",
+    "다운로드 폴더: {dir}",
+    "Carpeta de descarga: {dir}",
+    "Dossier de téléchargement : {dir}",
+    "Download-Ordner: {dir}"
+  ],
+  "model.col_name": [
+    "模型",
+    "模型",
+    "Model",
+    "モデル",
+    "모델",
+    "Modelo",
+    "Modèle",
+    "Modell"
+  ],
+  "model.col_params": [
+    "参数",
+    "參數",
+    "Params",
+    "パラメータ",
+    "파라미터",
+    "Parámetros",
+    "Paramètres",
+    "Parameter"
+  ],
+  "model.col_quant": [
+    "量化",
+    "量化",
+    "Quant",
+    "量子化",
+    "양자화",
+    "Cuantización",
+    "Quantification",
+    "Quantisierung"
+  ],
+  "model.col_size": [
+    "大小",
+    "大小",
+    "Size",
+    "サイズ",
+    "크기",
+    "Tamaño",
+    "Taille",
+    "Größe"
+  ],
+  "model.col_vram": [
+    "显存",
+    "顯存",
+    "VRAM",
+    "VRAM",
+    "VRAM",
+    "VRAM",
+    "VRAM",
+    "VRAM"
+  ],
+  "model.col_status": [
+    "状态",
+    "狀態",
+    "Status",
+    "状態",
+    "상태",
+    "Estado",
+    "État",
+    "Status"
+  ],
+  "model.ready": [
+    "已下载",
+    "已下載",
+    "Downloaded",
+    "ダウンロード済み",
+    "다운로드됨",
+    "Descargado",
+    "Téléchargé",
+    "Geladen"
+  ],
+  "model.missing": [
+    "未下载",
+    "未下載",
+    "Not downloaded",
+    "未ダウンロード",
+    "미다운로드",
+    "Sin descargar",
+    "Non téléchargé",
+    "Nicht geladen"
+  ],
+  "model.active": [
+    "当前使用",
+    "目前使用",
+    "In use",
+    "使用中",
+    "사용 중",
+    "En uso",
+    "Utilisé",
+    "In Verwendung"
+  ],
+  "model.download": [
+    "下载",
+    "下載",
+    "Download",
+    "ダウンロード",
+    "다운로드",
+    "Descargar",
+    "Télécharger",
+    "Herunterladen"
+  ],
+  "model.cancel": [
+    "取消",
+    "取消",
+    "Cancel",
+    "キャンセル",
+    "취소",
+    "Cancelar",
+    "Annuler",
+    "Abbrechen"
+  ],
+  "model.use": [
+    "使用此模型",
+    "使用此模型",
+    "Use this model",
+    "このモデルを使用",
+    "이 모델 사용",
+    "Usar este modelo",
+    "Utiliser ce modèle",
+    "Dieses Modell nutzen"
+  ],
+  "model.downloading": [
+    "正在下载 {name} · {pct}%",
+    "正在下載 {name} · {pct}%",
+    "Downloading {name} · {pct}%",
+    "{name} をダウンロード中 · {pct}%",
+    "{name} 다운로드 중 · {pct}%",
+    "Descargando {name} · {pct}%",
+    "Téléchargement de {name} · {pct}%",
+    "{name} wird geladen · {pct}%"
+  ],
+  "model.cancelling": [
+    "正在取消 ...",
+    "正在取消 ...",
+    "Cancelling ...",
+    "キャンセル中 ...",
+    "취소 중 ...",
+    "Cancelando ...",
+    "Annulation ...",
+    "Wird abgebrochen ..."
+  ],
+  "model.download_done": [
+    "下载完成：{name}",
+    "下載完成：{name}",
+    "Download complete: {name}",
+    "ダウンロード完了：{name}",
+    "다운로드 완료: {name}",
+    "Descarga completada: {name}",
+    "Téléchargement terminé : {name}",
+    "Download abgeschlossen: {name}"
+  ],
+  "model.download_failed": [
+    "下载失败：{err}",
+    "下載失敗：{err}",
+    "Download failed: {err}",
+    "ダウンロード失敗：{err}",
+    "다운로드 실패: {err}",
+    "Error de descarga: {err}",
+    "Échec du téléchargement : {err}",
+    "Download fehlgeschlagen: {err}"
+  ],
+  "model.download_cancelled": [
+    "已取消下载",
+    "已取消下載",
+    "Download cancelled",
+    "ダウンロードを中止しました",
+    "다운로드 취소됨",
+    "Descarga cancelada",
+    "Téléchargement annulé",
+    "Download abgebrochen"
+  ],
+  "model.confirm_close": [
+    "模型正在下载，关闭会中断下载，确定关闭？",
+    "模型正在下載，關閉會中斷下載，確定關閉？",
+    "A model is downloading. Close anyway?",
+    "モデルをダウンロード中です。中断して閉じますか？",
+    "모델을 다운로드 중입니다. 중단하고 닫을까요?",
+    "Se está descargando un modelo. ¿Cerrar de todos modos?",
+    "Un modèle est en cours de téléchargement. Fermer quand même ?",
+    "Ein Modell wird heruntergeladen. Trotzdem schließen?"
+  ],
+  "model.no_catalog": [
+    "未找到推荐模型清单 assets/models.yaml",
+    "未找到推薦模型清單 assets/models.yaml",
+    "Recommended model list not found: assets/models.yaml",
+    "推奨モデル一覧 assets/models.yaml が見つかりません",
+    "추천 모델 목록 assets/models.yaml을 찾을 수 없습니다",
+    "No se encontró la lista de modelos assets/models.yaml",
+    "Liste de modèles introuvable : assets/models.yaml",
+    "Modellliste assets/models.yaml nicht gefunden"
+  ],
+  "model.none": [
+    "未下载任何模型",
+    "未下載任何模型",
+    "No model downloaded",
+    "モデル未ダウンロード",
+    "다운로드된 모델 없음",
+    "Ningún modelo descargado",
+    "Aucun modèle téléchargé",
+    "Kein Modell heruntergeladen"
+  ],
+  "model.restart_hint": [
+    "重启服务后生效",
+    "重新啟動服務後生效",
+    "takes effect after restarting the server",
+    "サービス再起動後に反映されます",
+    "서비스를 다시 시작하면 적용됩니다",
+    "se aplicará al reiniciar el servidor",
+    "prend effet après redémarrage du serveur",
+    "wirkt nach Neustart des Servers"
+  ],
+  "model.restart_running": [
+    "当前服务运行中，重启服务后生效",
+    "目前服務執行中，重新啟動後生效",
+    "server is running, restart it to take effect",
+    "サービス稼働中です。再起動すると反映されます",
+    "서비스 실행 중입니다. 다시 시작하면 적용됩니다",
+    "el servidor está en ejecución; reinícialo para aplicarlo",
+    "le serveur est en cours ; redémarrez-le pour l'appliquer",
+    "Server läuft; zum Anwenden neu starten"
+  ],
+  "model.switched": [
+    "已选择模型",
+    "已選擇模型",
+    "Model selected",
+    "モデルを選択しました",
+    "모델 선택됨",
+    "Modelo seleccionado",
+    "Modèle sélectionné",
+    "Modell ausgewählt"
+  ],
+  "tray.show": [
+    "显示窗口",
+    "顯示視窗",
+    "Show window",
+    "ウィンドウを表示",
+    "창 표시",
+    "Mostrar ventana",
+    "Afficher la fenêtre",
+    "Fenster anzeigen"
+  ],
+  "tray.quit": [
+    "退出程序",
+    "結束程式",
+    "Quit",
+    "終了",
+    "종료",
+    "Salir",
+    "Quitter",
+    "Beenden"
+  ],
+  "tray.hint": [
+    "已最小化到托盘区，双击托盘图标可恢复窗口",
+    "已最小化到系統匣，雙擊圖示可恢復視窗",
+    "Minimized to the tray. Double-click the tray icon to restore the window.",
+    "タスクトレイに最小化しました。アイコンをダブルクリックで復元できます。",
+    "트레이로 최소화했습니다. 아이콘을 두 번 클릭하면 창이 복원됩니다.",
+    "Minimizado a la bandeja. Haz doble clic en el icono para restaurar la ventana.",
+    "Réduit dans la zone de notification. Double-cliquez sur l'icône pour restaurer la fenêtre.",
+    "In den Infobereich minimiert. Doppelklick auf das Symbol stellt das Fenster wieder her."
+  ],
+  "tray.unavailable": [
+    "未安装 pystray，最小化仍缩小到任务栏（pip install pystray 可启用托盘）",
+    "未安裝 pystray，最小化仍縮小到工作列（pip install pystray 可啟用系統匣）",
+    "pystray is not installed; minimizing goes to the taskbar (pip install pystray enables the tray)",
+    "pystray が未インストールのため、最小化はタスクバーになります（pip install pystray でトレイ対応）",
+    "pystray가 설치되어 있지 않아 최소화 시 작업 표시줄로 이동합니다(pip install pystray로 트레이 사용)",
+    "pystray no está instalado; al minimizar se va a la barra de tareas (pip install pystray activa la bandeja)",
+    "pystray n'est pas installé ; la réduction va dans la barre des tâches (pip install pystray active la zone de notification)",
+    "pystray ist nicht installiert; Minimieren geht in die Taskleiste (pip install pystray aktiviert den Infobereich)"
+  ],
+  "server.quit_title": [
+    "退出",
+    "結束",
+    "Quit",
+    "終了",
+    "종료",
+    "Salir",
+    "Quitter",
+    "Beenden"
+  ],
+  "server.quit_confirm": [
+    "服务正在运行，确定停止并退出？",
+    "服務正在執行，確定停止並結束？",
+    "The service is running. Stop it and quit?",
+    "サービス稼働中です。停止して終了しますか？",
+    "서비스가 실행 중입니다. 중지하고 종료할까요?",
+    "El servicio está en ejecución. ¿Detenerlo y salir?",
+    "Le service est en cours. L'arrêter et quitter ?",
+    "Der Dienst läuft. Beenden und stoppen?"
+  ],
+  "theme.label": [
+    "主题",
+    "主題",
+    "Theme",
+    "テーマ",
+    "테마",
+    "Tema",
+    "Thème",
+    "Design"
+  ],
+  "theme.light": [
+    "浅色",
+    "淺色",
+    "Light",
+    "ライト",
+    "라이트",
+    "Claro",
+    "Clair",
+    "Hell"
+  ],
+  "theme.dark": [
+    "深色",
+    "深色",
+    "Dark",
+    "ダーク",
+    "다크",
+    "Oscuro",
+    "Sombre",
+    "Dunkel"
+  ],
+  "client.err_refused_title": [
+    "无法连接服务端",
+    "無法連線伺服器",
+    "Cannot reach the server",
+    "サーバーに接続できません",
+    "서버에 연결할 수 없습니다",
+    "No se puede conectar al servidor",
+    "Impossible de joindre le serveur",
+    "Server nicht erreichbar"
+  ],
+  "client.err_refused": [
+    "服务端未启动或端口不通。\n\n请先运行 run_server.bat 启动服务，确认地址/端口正确（HTTP 8000 / TCP 8001 / UDP 8002），再点击「测试连接」。",
+    "伺服器未啟動或連接埠不通。\n\n請先執行 run_server.bat 啟動服務，確認位址/連接埠正確（HTTP 8000 / TCP 8001 / UDP 8002），再點「測試連線」。",
+    "The server is not running or the port is not reachable.\n\nStart the service with run_server.bat first, make sure the address and port are correct (HTTP 8000 / TCP 8001 / UDP 8002), then click \"Test\".",
+    "サーバーが起動していないか、ポートが通っていません。\n\n先に run_server.bat を実行してサービスを起動し、アドレス/ポートが正しいこと（HTTP 8000 / TCP 8001 / UDP 8002）を確認してから「接続テスト」を押してください。",
+    "서버가 실행되지 않았거나 포트가 열려 있지 않습니다.\n\n먼저 run_server.bat을 실행해 서비스를 시작하고 주소/포트가 올바른지(HTTP 8000 / TCP 8001 / UDP 8002) 확인한 뒤 「연결 테스트」를 누르세요.",
+    "El servidor no está iniciado o el puerto no responde.\n\nEjecuta primero run_server.bat para iniciar el servicio, comprueba que la dirección y el puerto son correctos (HTTP 8000 / TCP 8001 / UDP 8002) y luego pulsa \"Probar\".",
+    "Le serveur n'est pas démarré ou le port ne répond pas.\n\nLancez d'abord run_server.bat pour démarrer le service, vérifiez l'adresse et le port (HTTP 8000 / TCP 8001 / UDP 8002), puis cliquez sur \"Tester\".",
+    "Der Server läuft nicht oder der Port ist nicht erreichbar.\n\nStarte zuerst den Dienst mit run_server.bat, prüfe Adresse und Port (HTTP 8000 / TCP 8001 / UDP 8002) und klicke dann auf \"Testen\"."
+  ],
+  "client.err_timeout_title": [
+    "连接超时",
+    "連線逾時",
+    "Connection timed out",
+    "接続タイムアウト",
+    "연결 시간 초과",
+    "Tiempo de conexión agotado",
+    "Délai de connexion dépassé",
+    "Zeitüberschreitung"
+  ],
+  "client.err_timeout": [
+    "服务器无响应。请检查服务器地址是否可达、防火墙是否放行 8000-8002 端口。",
+    "伺服器無回應。請檢查伺服器位址是否可達、防火牆是否放行 8000-8002 連接埠。",
+    "The server is not responding. Check that the server address is reachable and that the firewall allows ports 8000-8002.",
+    "サーバーから応答がありません。サーバーアドレスに到達できるか、ファイアウォールで 8000-8002 ポートが許可されているかを確認してください。",
+    "서버가 응답하지 않습니다. 서버 주소에 접근할 수 있는지, 방화벽에서 8000-8002 포트가 허용되어 있는지 확인하세요.",
+    "El servidor no responde. Comprueba que la dirección del servidor es accesible y que el cortafuegos permite los puertos 8000-8002.",
+    "Le serveur ne répond pas. Vérifiez que l'adresse du serveur est joignable et que le pare-feu autorise les ports 8000-8002.",
+    "Der Server antwortet nicht. Prüfe, ob die Serveradresse erreichbar ist und die Firewall die Ports 8000-8002 freigibt."
+  ],
+  "client.err_udp_title": [
+    "UDP 无响应",
+    "UDP 無回應",
+    "No UDP response",
+    "UDP 応答なし",
+    "UDP 응답 없음",
+    "Sin respuesta UDP",
+    "Pas de réponse UDP",
+    "Keine UDP-Antwort"
+  ],
+  "client.err_udp": [
+    "请确认 UDP 端口 8002 已在服务端启用且未被防火墙拦截。",
+    "請確認 UDP 連接埠 8002 已在伺服器啟用且未被防火牆阻擋。",
+    "Make sure UDP port 8002 is enabled on the server and not blocked by the firewall.",
+    "UDP ポート 8002 がサーバー側で有効になっており、ファイアウォールで遮断されていないことを確認してください。",
+    "UDP 포트 8002가 서버에서 활성화되어 있고 방화벽에 막히지 않았는지 확인하세요.",
+    "Comprueba que el puerto UDP 8002 está habilitado en el servidor y que el cortafuegos no lo bloquea.",
+    "Vérifiez que le port UDP 8002 est activé sur le serveur et qu'il n'est pas bloqué par le pare-feu.",
+    "Prüfe, ob UDP-Port 8002 auf dem Server aktiviert und nicht von der Firewall blockiert ist."
+  ],
+  "client.err_fail_title": [
+    "请求失败",
+    "請求失敗",
+    "Request failed",
+    "リクエスト失敗",
+    "요청 실패",
+    "Error en la petición",
+    "Échec de la requête",
+    "Anfrage fehlgeschlagen"
+  ],
+  "client.status_fail": [
+    "请求失败",
+    "請求失敗",
+    "Request failed",
+    "リクエスト失敗",
+    "요청 실패",
+    "Error en la petición",
+    "Échec de la requête",
+    "Anfrage fehlgeschlagen"
+  ],
+  "help.tab_usage": [
+    "界面使用",
+    "介面使用",
+    "Interface",
+    "画面の使い方",
+    "화면 사용",
+    "Interfaz",
+    "Interface",
+    "Oberfläche"
+  ],
+  "help.tab_api": [
+    "接口调用",
+    "介面呼叫",
+    "API calls",
+    "API 呼び出し",
+    "API 호출",
+    "Llamadas API",
+    "Appels API",
+    "API-Aufrufe"
+  ],
+  "client.busy_lang": [
+    "正在处理当前请求，请稍后再切换语言",
+    "正在處理目前的請求，請稍後再切換語言",
+    "Please finish the current request before switching language",
+    "処理中のため、しばらくしてから言語を切り替えてください",
+    "현재 요청을 처리 중입니다. 잠시 후 언어를 변경해 주세요",
+    "Espera a que termine la solicitud actual para cambiar el idioma",
+    "Veuillez attendre la fin de la requête en cours pour changer de langue",
+    "Bitte warte, bis die aktuelle Anfrage beendet ist, um die Sprache zu wechseln"
+  ],
+  "client.session_reset": [
+    "已重置会话：{sid}",
+    "已重設工作階段：{sid}",
+    "Session reset: {sid}",
+    "セッションをリセットしました：{sid}",
+    "세션이 초기화되었습니다: {sid}",
+    "Sesión restablecida: {sid}",
+    "Session réinitialisée : {sid}",
+    "Sitzung zurückgesetzt: {sid}"
+  ],
+  "server.loading_model": [
+    "正在加载模型 ...",
+    "正在載入模型 ...",
+    "Loading models ...",
+    "モデルを読み込み中 ...",
+    "모델 로드 중 ...",
+    "Cargando modelos ...",
+    "Chargement des modèles ...",
+    "Modelle werden geladen ..."
+  ],
+  "server.start_failed": [
+    "启动失败",
+    "啟動失敗",
+    "Failed to start",
+    "起動に失敗しました",
+    "시작 실패",
+    "No se pudo iniciar",
+    "Échec du démarrage",
+    "Start fehlgeschlagen"
+  ],
+  "server.need_protocol": [
+    "至少选择一种协议",
+    "至少選擇一種協定",
+    "Select at least one protocol",
+    "プロトコルを1つ以上選択してください",
+    "프로토콜을 하나 이상 선택하세요",
+    "Selecciona al menos un protocolo",
+    "Sélectionnez au moins un protocole",
+    "Mindestens ein Protokoll auswählen"
+  ],
+  "server.need_config": [
+    "请先选择配置文件",
+    "請先選擇設定檔",
+    "Select a config file first",
+    "先に設定ファイルを選択してください",
+    "먼저 설정 파일을 선택하세요",
+    "Selecciona primero un archivo de configuración",
+    "Sélectionnez d'abord un fichier de configuration",
+    "Zuerst eine Konfigurationsdatei auswählen"
+  ],
+  "server.cfg_read_error": [
+    "读取配置失败: {err}",
+    "讀取設定失敗: {err}",
+    "Failed to read config: {err}",
+    "設定の読み込みに失敗しました: {err}",
+    "설정을 읽지 못했습니다: {err}",
+    "No se pudo leer la configuración: {err}",
+    "Impossible de lire la configuration : {err}",
+    "Konfiguration konnte nicht gelesen werden: {err}"
+  ],
+  "server.ready_hint": [
+    "服务已就绪，可以自测或让 Unity 连接。",
+    "服務已就緒，可以自我測試或讓 Unity 連線。",
+    "Server is ready - self-test here or connect from Unity.",
+    "サービス準備完了。セルフテストや Unity からの接続ができます。",
+    "서비스 준비 완료. 자가 테스트하거나 Unity에서 연결할 수 있습니다.",
+    "Servicio listo: prueba aquí o conéctate desde Unity.",
+    "Service prêt : testez ici ou connectez-vous depuis Unity.",
+    "Dienst bereit - hier testen oder aus Unity verbinden."
+  ],
+  "server.test_reply": [
+    "回复：{reply}（{seconds}s）",
+    "回覆：{reply}（{seconds}s）",
+    "Reply: {reply} ({seconds}s)",
+    "応答：{reply}（{seconds}s）",
+    "응답: {reply} ({seconds}s)",
+    "Respuesta: {reply} ({seconds}s)",
+    "Réponse : {reply} ({seconds}s)",
+    "Antwort: {reply} ({seconds}s)"
+  ],
+  "server.test_transcript": [
+    "识别：{text} ｜ ",
+    "辨識：{text} ｜ ",
+    "Heard: {text} | ",
+    "認識：{text} ｜ ",
+    "인식: {text} | ",
+    "Oído: {text} | ",
+    "Entendu : {text} | ",
+    "Erkannt: {text} | "
+  ],
+  "server.voice_switched": [
+    "切换默认人声：{voice}",
+    "切換預設人聲：{voice}",
+    "Default voice switched: {voice}",
+    "既定の声を切り替えました：{voice}",
+    "기본 음성 전환: {voice}",
+    "Voz predeterminada cambiada: {voice}",
+    "Voix par défaut changée : {voice}",
+    "Standardstimme gewechselt: {voice}"
+  ],
+  "server.tts_engine_hint": [
+    "提示：{cfg} 的语音合成引擎是 {engine}（轻量音色，自然度低于 CosyVoice2）",
+    "提示：{cfg} 的語音合成引擎是 {engine}（輕量音色，自然度低於 CosyVoice2）",
+    "Note: {cfg} uses the {engine} speech engine (lightweight voice, less natural than CosyVoice2)",
+    "ヒント：{cfg} の音声合成エンジンは {engine} です（軽量音色のため CosyVoice2 より自然さは劣ります）",
+    "안내: {cfg}의 음성 합성 엔진은 {engine}입니다 (경량 음색으로 CosyVoice2보다 자연스럽지 않습니다)",
+    "Nota: {cfg} usa el motor de voz {engine} (voz ligera, menos natural que CosyVoice2)",
+    "Remarque : {cfg} utilise le moteur vocal {engine} (voix légère, moins naturelle que CosyVoice2)",
+    "Hinweis: {cfg} nutzt die Sprach-Engine {engine} (leichte Stimme, weniger natürlich als CosyVoice2)"
+  ]
+}

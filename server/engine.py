@@ -1,0 +1,386 @@
+"""语音对话流水线：音频 -> STT -> 对话大模型 -> TTS -> WAV。"""
+from __future__ import annotations
+
+import asyncio
+import io
+import re
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
+
+import numpy as np
+
+from .config import AppConfig
+from .llm import ChatLLM
+from .stt import SAMPLE_RATE, SpeechRecognizer
+from .tts import SpeechSynthesizer
+
+
+def _to_mono(data: np.ndarray) -> np.ndarray:
+    if data.ndim > 1:
+        data = data.mean(axis=1)
+    return data.astype(np.float32)
+
+
+def _resample(data: np.ndarray, src_rate: int, dst_rate: int) -> np.ndarray:
+    if src_rate == dst_rate or data.size == 0:
+        return data
+    n_dst = int(round(data.size * dst_rate / src_rate))
+    x_src = np.linspace(0.0, 1.0, num=data.size, endpoint=False)
+    x_dst = np.linspace(0.0, 1.0, num=n_dst, endpoint=False)
+    return np.interp(x_dst, x_src, data).astype(np.float32)
+
+
+def decode_audio(data: bytes, sample_rate: int = SAMPLE_RATE) -> np.ndarray:
+    """解码客户端音频：支持 WAV 文件字节，或 16kHz 单声道 PCM16 裸流。"""
+    if not data:
+        return np.zeros(0, dtype=np.float32)
+    if data[:4] == b"RIFF":
+        import soundfile as sf
+
+        audio, sr = sf.read(io.BytesIO(data), dtype="float32", always_2d=True)
+        mono = _to_mono(audio)
+        return _resample(mono, int(sr), SAMPLE_RATE)
+    pcm = np.frombuffer(data, dtype=np.int16).astype(np.float32) / 32768.0
+    return _resample(pcm, sample_rate, SAMPLE_RATE)
+
+
+@dataclass
+class ChatResult:
+    session_id: str
+    transcript: str
+    reply: str
+    wav: bytes
+    sample_rate: int
+    timings: Dict[str, float] = field(default_factory=dict)
+
+
+class ConversationEngine:
+    """多协议共用的一套推理流水线；会话上下文按 session_id 隔离。"""
+
+    def __init__(self, cfg: AppConfig):
+        self.cfg = cfg
+        self.stt = SpeechRecognizer(cfg.stt)
+        self.tts = self._load_tts(cfg)
+        self.llm = ChatLLM(cfg.llm)
+        self._sessions: Dict[str, Dict[str, Any]] = {}
+        self._sessions_lock = threading.Lock()
+        self._pool = ThreadPoolExecutor(
+            max_workers=max(1, cfg.server.max_audio_workers),
+            thread_name_prefix="pipeline",
+        )
+        self._warmup()
+
+    def _load_tts(self, cfg: AppConfig):
+        """按配置选择 TTS 引擎；CosyVoice2 不可用时自动回退 Piper。"""
+        if cfg.tts.engine.lower() == "cosyvoice2":
+            try:
+                from .tts_cosyvoice import CosyVoiceSynthesizer
+
+                return CosyVoiceSynthesizer(cfg.tts)
+            except Exception as exc:
+                import traceback
+
+                print(f"[tts] CosyVoice2 加载失败（{exc}），回退 Piper", flush=True)
+                traceback.print_exc()
+        return SpeechSynthesizer(cfg.tts)
+
+    def _warmup(self) -> None:
+        t0 = time.perf_counter()
+        try:
+            self.stt.warmup()
+            self.tts.synthesize_wav("你好")
+            self.llm.warmup()
+        except Exception:  # 预热失败不影响服务启动
+            pass
+        self.warmup_seconds = round(time.perf_counter() - t0, 2)
+        print(f"[engine] 预热完成 {self.warmup_seconds}s", flush=True)
+
+    # ------------------------------------------------------------------
+    # 会话上下文
+    # ------------------------------------------------------------------
+    def _session(self, session_id: str) -> Dict[str, Any]:
+        with self._sessions_lock:
+            now = time.time()
+            # 清理过期会话
+            for sid in [s for s, v in self._sessions.items() if now - v["seen"] > self.cfg.server.session_ttl]:
+                self._sessions.pop(sid, None)
+            sess = self._sessions.get(session_id)
+            if sess is None:
+                sess = {"history": [], "seen": now, "lock": threading.Lock()}
+                self._sessions[session_id] = sess
+            sess["seen"] = now
+            return sess
+
+    def reset_session(self, session_id: str) -> None:
+        with self._sessions_lock:
+            self._sessions.pop(session_id, None)
+
+    # ------------------------------------------------------------------
+    # 推理流水线（在线程池中串行执行，避免显存竞争）
+    # ------------------------------------------------------------------
+    def _run_audio(self, session_id: str, audio: np.ndarray, voice: Optional[str] = None) -> ChatResult:
+        sess = self._session(session_id)
+        timings: Dict[str, float] = {}
+        with sess["lock"]:
+            t0 = time.perf_counter()
+            transcript = self.stt.transcribe(audio)
+            timings["stt"] = round(time.perf_counter() - t0, 3)
+            if not transcript:
+                timings["total"] = round(time.perf_counter() - t0, 3)
+                return ChatResult(session_id, "", "", b"", self.tts.sample_rate, timings)
+
+            reply, timings_llm = self._generate(sess, transcript)
+            timings.update(timings_llm)
+
+            t2 = time.perf_counter()
+            wav, sr = self.tts.synthesize_wav(reply, voice)
+            timings["tts"] = round(time.perf_counter() - t2, 3)
+            timings["total"] = round(time.perf_counter() - t0, 3)
+            return ChatResult(session_id, transcript, reply, wav, sr, timings)
+
+    def _remember(self, sess: Dict[str, Any], user_text: str, reply: str) -> None:
+        sess["history"].append({"role": "user", "content": user_text})
+        sess["history"].append({"role": "assistant", "content": reply})
+        max_msgs = self.cfg.server.history_turns * 2
+        if len(sess["history"]) > max_msgs:
+            del sess["history"][: len(sess["history"]) - max_msgs]
+
+    def _generate(self, sess: Dict[str, Any], user_text: str) -> tuple[str, Dict[str, float]]:
+        t1 = time.perf_counter()
+        reply = self.llm.complete(sess["history"], user_text)
+        cost = round(time.perf_counter() - t1, 3)
+        self._remember(sess, user_text, reply)
+        return reply, {"llm": cost}
+
+    # ------------------------------------------------------------------
+    # 对外异步接口
+    # ------------------------------------------------------------------
+    async def chat_audio(self, session_id: str, audio_bytes: bytes, sample_rate: int = SAMPLE_RATE,
+                        voice: Optional[str] = None) -> ChatResult:
+        limit = self.cfg.server.max_audio_seconds
+        if len(audio_bytes) > limit * sample_rate * 2 + 1024 * 1024:
+            raise ValueError(f"音频超过 {limit} 秒上限")
+        audio = decode_audio(audio_bytes, sample_rate)
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(self._pool, self._run_audio, session_id, audio, voice)
+
+    async def chat_text(self, session_id: str, text: str, voice: Optional[str] = None,
+                        tts: bool = True) -> ChatResult:
+        text = (text or "").strip()
+        if not text:
+            raise ValueError("text 不能为空")
+
+        def _job() -> ChatResult:
+            sess = self._session(session_id)
+            timings: Dict[str, float] = {}
+            with sess["lock"]:
+                t0 = time.perf_counter()
+                reply, t = self._generate(sess, text)
+                timings.update(t)
+                if not tts:  # 只要文字：跳过语音合成，省掉整段 TTS 耗时
+                    timings["total"] = round(time.perf_counter() - t0, 3)
+                    return ChatResult(session_id, text, reply, b"", self.tts.sample_rate, timings)
+                wav, sr = self.tts.synthesize_wav(reply, voice)
+                timings["tts"] = round(time.perf_counter() - t0 - t["llm"], 3)
+                timings["total"] = round(time.perf_counter() - t0, 3)
+                return ChatResult(session_id, text, reply, wav, sr, timings)
+
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(self._pool, _job)
+
+    # ------------------------------------------------------------------
+    # 人声列表 / 默认人声
+    # ------------------------------------------------------------------
+    def voices(self) -> List[Dict[str, object]]:
+        return self.tts.voices()
+
+    def set_default_voice(self, voice: str) -> bool:
+        """设置默认人声（服务端界面切换用）；返回是否设置成功。"""
+        ids = {str(v["id"]) for v in self.tts.voices()}
+        if voice not in ids or not hasattr(self.tts, "default_voice"):
+            return False
+        self.tts.default_voice = voice
+        self.cfg.tts.voice = voice
+        return True
+
+    # ------------------------------------------------------------------
+    # 纯文本转语音（TTS 导出，不经过 LLM）
+    # ------------------------------------------------------------------
+    def _run_tts(self, text: str, voice: Optional[str] = None) -> ChatResult:
+        t0 = time.perf_counter()
+        wav, sr = self.tts.synthesize_wav(text, voice)
+        cost = round(time.perf_counter() - t0, 3)
+        return ChatResult("tts", "", text, wav, sr, {"tts": cost, "total": cost})
+
+    async def tts_wav(self, text: str, voice: Optional[str] = None) -> ChatResult:
+        """一次性合成整段文本，返回 WAV 字节（导出/下载用）。"""
+        text = (text or "").strip()[: self.cfg.tts.max_chars]
+        if not text:
+            raise ValueError("text 不能为空")
+        loop = asyncio.get_running_loop()
+        return await loop.run_in_executor(self._pool, self._run_tts, text, voice)
+
+    async def stream_tts(self, text: str, voice: Optional[str] = None):
+        """分段合成任意文本：事件流只有 audio -> done（无识别、无 LLM）。"""
+        text = (text or "").strip()[: self.cfg.tts.max_chars]
+        if not text:
+            raise ValueError("text 不能为空")
+        loop = asyncio.get_running_loop()
+        queue: "asyncio.Queue[Optional[dict]]" = asyncio.Queue()
+
+        def emit(event: dict) -> None:
+            loop.call_soon_threadsafe(queue.put_nowait, event)
+
+        def worker() -> None:
+            t0 = time.perf_counter()
+            try:
+                sr = self.tts.sample_rate
+                for seg in self._split_segments(text):
+                    pcm, sr = self.tts.synthesize_pcm(seg, voice)
+                    if pcm.size:
+                        emit({"type": "audio", "pcm": pcm.tobytes(), "sample_rate": sr})
+                cost = round(time.perf_counter() - t0, 3)
+                emit({"type": "done", "text": text, "sample_rate": sr,
+                      "timings": {"tts": cost, "total": cost}})
+            except Exception as exc:
+                emit({"type": "error", "error": str(exc)})
+            finally:
+                loop.call_soon_threadsafe(queue.put_nowait, None)
+
+        loop.run_in_executor(self._pool, worker)
+        while True:
+            event = await queue.get()
+            if event is None:
+                break
+            yield event
+
+    @staticmethod
+    def _split_segments(text: str, max_len: int = 40) -> List[str]:
+        """把回复切成句子，逐句合成（句子别再切太碎，否则语速被拖慢、听感发木）。"""
+        segments: List[str] = []
+        for sentence in re.split(r"(?<=[。！？!?；;])", text):
+            rest = sentence.strip()
+            while len(rest) > max_len:
+                cut = max(rest.rfind(c, 0, max_len) for c in "，,、：:")
+                cut = cut + 1 if cut >= 4 else max_len
+                segments.append(rest[:cut].strip())
+                rest = rest[cut:].strip()
+            if rest:
+                segments.append(rest)
+        return segments or ([text.strip()] if text.strip() else [])
+
+    async def stream_chat(self, session_id: str, audio_bytes: Optional[bytes] = None,
+                          text: Optional[str] = None, sample_rate: int = SAMPLE_RATE,
+                          voice: Optional[str] = None):
+        """流式对话：依次产出 transcript / reply / audio / done / error 事件。
+
+        audio 事件携带 int16 PCM 分片，客户端可边接收边播放。
+        """
+        sess = self._session(session_id)
+        loop = asyncio.get_running_loop()
+        queue: "asyncio.Queue[Optional[dict]]" = asyncio.Queue()
+
+        def emit(event: dict) -> None:
+            loop.call_soon_threadsafe(queue.put_nowait, event)
+
+        def worker() -> None:
+            t_start = time.perf_counter()
+            timings: Dict[str, float] = {}
+            try:
+                with sess["lock"]:
+                    if audio_bytes is not None:
+                        t0 = time.perf_counter()
+                        transcript = self.stt.transcribe(decode_audio(audio_bytes, sample_rate))
+                        timings["stt"] = round(time.perf_counter() - t0, 3)
+                    else:
+                        transcript = (text or "").strip()
+                    emit({"type": "transcript", "text": transcript})
+                    if not transcript:
+                        timings["total"] = round(time.perf_counter() - t_start, 3)
+                        emit({"type": "done", "reply": "", "timings": timings, "sample_rate": self.tts.sample_rate})
+                        return
+
+                    t1 = time.perf_counter()
+                    reply = self.llm.complete(sess["history"], transcript)
+                    timings["llm"] = round(time.perf_counter() - t1, 3)
+                    self._remember(sess, transcript, reply)
+                    sr = self.tts.sample_rate
+                    emit({"type": "reply", "text": reply, "sample_rate": sr, "timings": dict(timings)})
+
+                    t2 = time.perf_counter()
+                    segments = [s for s in self._split_segments(reply) if s.strip()]
+                    total = len(segments)
+                    for index, seg in enumerate(segments):
+                        pcm, sr = self.tts.synthesize_pcm(seg, voice)
+                        if not pcm.size:
+                            continue
+                        # 逐句同步：先发本句文字，紧跟着发这句的语音，客户端可边播边上屏
+                        emit({"type": "sentence", "text": seg, "index": index,
+                              "total": total, "sample_rate": sr})
+                        emit({"type": "audio", "pcm": pcm.tobytes(), "sample_rate": sr,
+                              "index": index})
+                    timings["tts"] = round(time.perf_counter() - t2, 3)
+                    timings["total"] = round(time.perf_counter() - t_start, 3)
+                    emit({"type": "done", "reply": reply, "timings": timings, "sample_rate": sr})
+            except Exception as exc:  # 交给调用方转成协议错误
+                emit({"type": "error", "error": str(exc)})
+            finally:
+                loop.call_soon_threadsafe(queue.put_nowait, None)
+
+        loop.run_in_executor(self._pool, worker)
+        while True:
+            event = await queue.get()
+            if event is None:
+                break
+            yield event
+
+    async def stream_text(self, session_id: str, text: str):
+        """流式文本回复（SSE 用），逐片段产出 LLM 输出。"""
+        sess = self._session(session_id)
+        queue: asyncio.Queue = asyncio.Queue()
+        loop = asyncio.get_running_loop()
+
+        def _worker() -> None:
+            pieces = []
+            try:
+                with sess["lock"]:
+                    for piece in self.llm.stream(sess["history"], text):
+                        pieces.append(piece)
+                        loop.call_soon_threadsafe(queue.put_nowait, ("delta", piece))
+                    self._remember(sess, text, "".join(pieces))
+                loop.call_soon_threadsafe(queue.put_nowait, ("done", None))
+            except Exception as exc:  # 交给消费端抛出
+                loop.call_soon_threadsafe(queue.put_nowait, ("error", exc))
+
+        loop.run_in_executor(self._pool, _worker)
+        while True:
+            kind, value = await queue.get()
+            if kind == "delta":
+                yield value
+            elif kind == "error":
+                raise value
+            else:
+                break
+
+    def info(self) -> Dict[str, Any]:
+        return {
+            "llm": self.llm.info(),
+            "stt": self.stt.info(),
+            "tts": self.tts.info(),
+            "voices": self.tts.voices(),
+            "sessions": len(self._sessions),
+        }
+
+    def close(self) -> None:
+        with self._sessions_lock:  # 释放会话上下文，避免退出时仍持有历史
+            self._sessions.clear()
+        llm = getattr(self, "llm", None)
+        if llm is not None and hasattr(llm, "close"):
+            try:
+                llm.close()  # 及时还给显存，进程随后退出也不会留下僵尸上下文
+            except Exception:
+                pass
+        self._pool.shutdown(wait=False, cancel_futures=True)

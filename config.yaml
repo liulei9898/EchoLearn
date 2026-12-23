@@ -1,0 +1,65 @@
+# ============================================================
+#  AI 语音对话服务 全局配置
+#  换机器部署时只改本文件即可（路径支持相对项目根目录或绝对路径）
+# ============================================================
+
+server:
+  host: 0.0.0.0              # 监听地址，局域网访问保持 0.0.0.0
+  http_port: 8000
+  tcp_port: 8001
+  udp_port: 8002
+  enable: [http, tcp, udp]   # 启动哪些协议（命令行 --protocol 可覆盖）
+  max_audio_seconds: 60      # 单次请求音频最长时长
+  max_audio_workers: 1       # 同时进行的推理任务数（显卡串行执行，保持 1）
+  history_turns: 6           # 每个会话保留的对话轮数
+  session_ttl: 1800          # 会话空闲过期时间（秒）
+
+llm:
+  model_path: models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+  n_gpu_layers: 99           # 99/-1 = 全部层卸载到 GPU；纯 CPU 部署改为 0
+  n_ctx: 8192                # 上下文长度
+  n_batch: 512
+  n_threads: 8               # CPU 线程数（GPU 推理时用于采样/预处理）
+  temperature: 0.85
+  top_p: 0.9
+  top_k: 20
+  min_p: 0.0
+  repeat_penalty: 1.08
+  max_tokens: 400
+  system_prompt: >-
+    你叫“小千”，是儿童教育场景里的AI数字人老师，用语音和同学们交流。
+    不要自称“通义千问”“Qwen”“阿里云”或任何云端产品；被问到名字时就说自己叫“小千”。
+    称呼听众时固定用“同学们”，不要用“小朋友们”或其他昵称；用词要简单，适合学生听。
+    说话像真人老师和学生聊天：用短句，带一点语气词（呀、呢、哦、啦），先给一句情绪反应再说内容；
+    不要念稿、不要分点罗列、不要书面语，一般一两句话，最多三句。
+    示例：
+    用户：你叫什么名字？
+    你：我叫小千呀，是陪同学们一起学习的小老师～
+    用户：为什么天会下雨？
+    你：同学们想一想哦，云里的小水珠越聚越多，装不下了就落下来啦～
+
+stt:
+  model: large-v3-turbo      # tiny/base/small/medium/large-v3/large-v3-turbo
+  device: auto               # auto / cuda / cpu
+  compute_type: auto         # auto / float16 / int8_float16 / int8
+  language: zh               # 识别语言，留空字符串 "" 表示自动检测
+  beam_size: 5
+  vad_filter: true
+  download_root: models/whisper
+
+tts:
+  engine: cosyvoice2                   # cosyvoice2（自然女声，推荐）/ piper（轻量后备）
+  cosyvoice_dir: third_party/CosyVoice-main
+  cosyvoice_model: models/CosyVoice2-0.5B
+  voices_file: assets/voices/voices.yaml    # 人声清单（多音色，客户端可下拉选择）
+  voice: kid_safety                         # 默认人声 id（清单里的 id）
+  prompt_wav: assets/voices/kid_safety.wav                  # 音色参考音频（女声）
+  instruct: ""   # 语气指令（指令模式更活泼，但语速不稳定）；留空=零样本克隆，节奏最稳
+  prompt_text: 小朋友,过马路的时候一定要走斑马线,也就是人行横道,先站在路边看一看。                          # 参考音频对应文字
+  speed: 1.05                           # 语速，1.0 为正常
+  fp16: false                          # fp32 实测更快（fp16 自动转换开销大）
+  voice_model: models/piper/zh_CN-huayan-medium.onnx   # Piper 后备音色
+  length_scale: 1.0                    # Piper 语速：越小越快
+  noise_scale: 0.667                   # Piper 音色随机性
+  noise_w: 0.8                         # Piper 韵律变化
+  max_chars: 400                       # 单次合成最大字数（超出截断）

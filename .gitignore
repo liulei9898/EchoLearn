@@ -1,0 +1,38 @@
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# ---------------------------------------------------------------- 模型权重（体积巨大，请按 README 自行下载）
+models/
+*.gguf
+*.part
+*.onnx
+*.onnx.json
+
+# ---------------------------------------------------------------- 第三方源码（按 README 获取）
+third_party/
+
+# ---------------------------------------------------------------- 构建产物
+build/
+build_server/
+dist/
+dist_server/
+*.spec
+*.manifest
+
+# ---------------------------------------------------------------- 运行期产物
+settings.json
+server_crash.log
+server_console.log
+server_error.log
+*.log
+.tts_test/
+.screenshots/
+.selftest/
+previews/

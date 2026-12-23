@@ -1,0 +1,29 @@
+# 人声清单（零样本克隆的参考音频）
+# id   : 接口里 voice 参数的取值，客户端下拉按 name 显示
+# wav  : 参考音频（相对本文件目录），建议 5~15 秒、单人、无背景音
+# text : 这段参考音频对应的文字；留空则读取同名 .txt
+# 想加新人声：把音频放进本目录，再在下面加一条即可（重启服务生效）。
+- id: kid_safety
+  name: 童趣女声（默认）
+  wav: kid_safety.wav
+  text: 小朋友,过马路的时候一定要走斑马线,也就是人行横道,先站在路边看一看。
+- id: female_default
+  name: 自然女声
+  wav: female_default.wav
+  text: 希望你以后能够做的比我还好呦。
+- id: female_young
+  name: 清亮女声
+  wav: female_young.wav
+  text: 希望你以后能够做的比我还好呦。
+- id: female_young_soft
+  name: 温柔女声
+  wav: female_young_soft.wav
+  text: 希望你以后能够做的比我还好呦。
+- id: male_calm
+  name: 温和男声
+  wav: male_calm.wav
+  text: 在那之后完全收购那家公司因此保持管理层的一致性利益
+- id: male_young
+  name: 低沉男声
+  wav: male_young.wav
+  text: 在那之后完全收购那家公司因此保持管理层的一致性利益

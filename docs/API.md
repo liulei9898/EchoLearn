@@ -1,0 +1,381 @@
+# EchoLearn 接口调用文档
+
+离线语音数字人服务：**语音识别（STT）→ 大模型对话 → 语音合成（TTS）**，同时提供**纯文本转语音导出**。
+同一套能力开放三种接入方式：HTTP、TCP、UDP；多轮对话按 `session_id` 隔离上下文。
+
+- 默认端口：HTTP `8000`、TCP `8001`、UDP `8002`
+- 音频格式：输入 16kHz 单声道 PCM16（或 WAV 文件）；输出 24kHz 单声道 PCM16 / WAV
+- 文本编码：全部 UTF-8
+- 人声：零样本克隆，可用清单见「5. 人声列表」，所有合成接口都支持 `voice` 参数
+
+---
+
+## 1. 通用约定
+
+### 1.1 人声参数 `voice`
+
+| 取值 | 说明 |
+|---|---|
+| 不传 / 空串 | 用服务端默认人声（服务端界面「默认人声」下拉决定） |
+| `kid_safety` | 童趣女声（默认） |
+| `female_default` / `female_young` / `female_young_soft` | 自然女声 / 清亮女声 / 温柔女声 |
+| `male_calm` / `male_young` | 温和男声 / 低沉男声 |
+
+> 人声清单在服务端 `assets/voices/voices.yaml`：放一段 5~20 秒参考音频（wav）+ 对应文字即可新增，重启服务生效。
+
+### 1.2 流式帧格式（HTTP `?stream=1` 与 TCP 共用）
+
+```
+[4 字节大端 meta 长度][UTF-8 JSON meta][payload]
+```
+
+`meta.payload_len` 指明紧随其后的 payload 字节数（无 payload 时省略或为 0）。
+
+| `type` | payload | 说明 |
+|---|---|---|
+| `transcript` | 无 | 识别出的文字（纯文本对话时就是入参文本） |
+| `reply` | 无 | 整段回复文字 + `sample_rate` + `timings` |
+| `sentence` | 无 | **逐句文字**：`text` / `index`（从 0 开始）/ `total`，紧跟该句的 `audio`，可边播边上屏 |
+| `audio` | PCM16 | 音频分片，`seq` 递增，`sample_rate` |
+| `end` | 无 | 结束，含 `timings` / `audio_chunks` / `reply` |
+| `error` | 无 | `error` 字段为错误信息 |
+
+正常顺序：`transcript → reply → (sentence → audio)* → end`。
+
+### 1.3 错误返回
+
+HTTP 统一返回 `{"status":"error","error":"错误描述"}`，配合 HTTP 状态码（400 参数错误 / 500 服务端异常）。
+TCP/UDP 错误帧为 `{"type":"error","status":"error","error":"..."}`。
+
+### 1.4 切换对话大模型
+
+对话大模型是 GGUF 格式，放在服务端 `models/` 目录即可离线运行；推荐清单见 `assets/models.yaml`。
+
+- 界面：服务端窗口 →「模型管理」→ 已下载模型可直接选择，未下载的显示为灰色，点「下载」自动下载（支持断点续传与取消）→「使用此模型」→ 重启服务生效。
+- 命令行：`python -m server.main --model qwen2.5-3b-instruct-q4km`（按清单 id）或 `python -m server.main --model-path D:/models/xxx.gguf`（任意 GGUF）。
+- 选择结果记录在 `settings.json` 的 `llm_model_id` / `llm_model_path`，启动时覆盖配置文件里的 `llm.model_path`；配置文件仍是最终兜底。
+- 接口无需任何改动，`/health` 返回的 `llm.model` 会显示当前加载的模型文件名。
+
+---
+
+## 2. HTTP 接口
+
+### 2.1 健康检查
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+```json
+{"status": "ok", "llm": {...}, "stt": {...}, "tts": {...}, "voices": [...], "sessions": 0}
+```
+
+### 2.2 服务信息
+
+```bash
+curl http://127.0.0.1:8000/api/v1/info
+```
+
+返回 `{"status":"ok","info":{llm,stt,tts,voices,sessions}}`。
+
+### 2.3 语音对话
+
+```
+POST /api/v1/chat?session_id=u1&sample_rate=16000[&stream=1][&binary=1][&voice=male_calm]
+Content-Type: application/octet-stream     # 或 multipart/form-data 的 audio 字段
+```
+
+请求体：16kHz 单声道 PCM16 裸流，或完整 WAV 文件。
+
+```bash
+# 一次性返回 JSON（含 base64 WAV）
+curl -X POST "http://127.0.0.1:8000/api/v1/chat?session_id=demo" \
+     -H "Content-Type: application/octet-stream" \
+     --data-binary "@question.wav"
+
+# 直接返回 WAV 音频（识别文本、回复文本放在响应头 X-Transcript-B64 / X-Reply-B64）
+curl -X POST "http://127.0.0.1:8000/api/v1/chat?session_id=demo&binary=1" \
+     --data-binary "@question.wav" -o answer.wav
+
+# 流式帧（边收边播）
+curl -N -X POST "http://127.0.0.1:8000/api/v1/chat?session_id=demo&stream=1" \
+     --data-binary "@question.wav" -o frames.bin
+```
+
+JSON 响应：
+
+```json
+{
+  "status": "ok",
+  "session_id": "demo",
+  "reply": "同学们好呀，我是小千……",
+  "timings": {"stt": 0.31, "llm": 1.02, "tts": 2.4, "total": 3.8},
+  "audio": {"format": "wav", "sample_rate": 24000, "data_b64": "UklGR..."}
+}
+```
+
+### 2.4 文本对话
+
+```
+POST /api/v1/chat/text[?stream=1][&voice=male_calm]
+Content-Type: application/json
+```
+
+```bash
+curl -X POST "http://127.0.0.1:8000/api/v1/chat/text?stream=1" \
+     -H "Content-Type: application/json" \
+     -d '{"session_id":"demo","text":"你好，介绍一下你自己","tts":true,"voice":"female_young"}'
+```
+
+- `tts=false` 时只返回文字（`audio` 字段缺省）
+- `?stream=1` 返回 1.2 节的流式帧
+- `voice` 可写在 JSON 里，也可写在查询串
+
+### 2.5 文本转语音导出（不进大模型）
+
+```
+POST /api/v1/tts[?stream=1][&binary=1][&voice=male_calm]
+Content-Type: application/json | text/plain
+```
+
+请求体：`{"text":"要合成的文字","voice":"kid_safety"}`，或纯文本，或用 `?text=` 查询串。
+
+```bash
+# 直接下载 WAV 文件
+curl -X POST "http://127.0.0.1:8000/api/v1/tts?binary=1" \
+     -H "Content-Type: application/json" \
+     -d '{"text":"同学们，过马路一定要走斑马线。","voice":"male_calm"}' -o tts.wav
+
+# 返回 JSON（含 base64 音频与耗时）
+curl -X POST "http://127.0.0.1:8000/api/v1/tts" \
+     -H "Content-Type: application/json" \
+     -d '{"text":"同学们好","voice":"kid_safety"}'
+
+# 流式帧：audio* → end
+curl -N -X POST "http://127.0.0.1:8000/api/v1/tts?stream=1" \
+     -H "Content-Type: text/plain" --data-binary "同学们好" -o frames.bin
+```
+
+`?binary=1` 响应头：`X-Audio-Sample-Rate`、`X-Timings`、`Content-Disposition: attachment; filename="tts.wav"`。
+
+### 2.6 流式文本（SSE，仅文字）
+
+```bash
+curl -N -X POST "http://127.0.0.1:8000/api/v1/chat/stream" \
+     -H "Content-Type: application/json" -d '{"text":"你好"}'
+```
+
+返回 `text/event-stream`：`data: {"delta":"..."}`，最后一帧 `data: {"done":true}`。
+
+### 2.7 重置会话
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/session/demo/reset
+```
+
+### 2.8 人声列表
+
+```bash
+curl http://127.0.0.1:8000/api/v1/voices
+```
+
+```json
+{"status": "ok", "default": "kid_safety",
+ "voices": [{"id": "kid_safety", "name": "童趣女声（默认）", "default": true}]}
+```
+
+### 2.9 Unity / C# 示例
+
+```csharp
+using UnityEngine;
+using UnityEngine.Networking;
+using System.Collections;
+
+IEnumerator Speak(string text) {
+    var json = JsonUtility.ToJson(new TtsReq { text = text, voice = "male_calm" });
+    using (var req = new UnityWebRequest("http://127.0.0.1:8000/api/v1/tts?binary=1", "POST")) {
+        req.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(json));
+        req.downloadHandler = new DownloadHandlerBuffer();
+        req.SetRequestHeader("Content-Type", "application/json");
+        yield return req.SendWebRequest();
+        if (req.result == UnityWebRequest.Result.Success) {
+            System.IO.File.WriteAllBytes("tts.wav", req.downloadHandler.data);  // 也可交给 AudioClip 播放
+        }
+    }
+}
+[System.Serializable] class TtsReq { public string text; public string voice; }
+```
+
+完整的音频对话（流式帧解析）见仓库 `unity/EchoLearnHttpClient.cs`。
+
+### 2.10 JavaScript（浏览器 / Node）
+
+```js
+const res = await fetch("http://127.0.0.1:8000/api/v1/tts?binary=1", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ text: "同学们好", voice: "kid_safety" }),
+});
+const blob = await res.blob();
+new Audio(URL.createObjectURL(blob)).play();
+```
+
+---
+
+## 3. TCP 协议
+
+### 3.1 帧格式
+
+```
+[4 字节大端 meta 长度][UTF-8 JSON meta][payload]
+```
+
+`meta.payload_len` 指明 payload 长度。**一个连接可连续发多次请求，按顺序返回。**
+
+| 请求字段 | 说明 |
+|---|---|
+| `cmd` | `ping` 心跳 / `voices` 人声列表 / `tts` 文本转语音；不填=对话 |
+| `session_id` | 会话 id，缺省用对端地址 |
+| `mode` | `text` 文本对话；不填=语音对话（payload 为 PCM16） |
+| `text` | 文本内容（`mode=text` 或 `cmd=tts`） |
+| `sample_rate` | 音频采样率，默认 16000 |
+| `stream` | `true` 返回流式帧；缺省返回单帧 |
+| `voice` | 人声 id，缺省用服务端默认 |
+
+### 3.2 请求示例
+
+```json
+{"cmd":"ping"}
+{"cmd":"voices"}
+{"session_id":"u1","mode":"text","text":"你好","stream":true,"voice":"female_young"}
+{"session_id":"u1","sample_rate":16000,"stream":true}
+{"cmd":"tts","text":"同学们好","voice":"male_calm"}
+{"cmd":"tts","text":"同学们好","stream":true}
+```
+
+- `ping` → `{"status":"ok","cmd":"pong","info":{...}}`
+- `voices` → `{"status":"ok","cmd":"voices","default":"kid_safety","voices":[...]}`
+- `cmd=tts` 非流式 → 单帧 `{"status":"ok","cmd":"tts","audio_format":"wav","audio_sample_rate":24000,"audio_bytes":N,"timings":{...}}`，payload 为 WAV 字节
+- 对话/流式 TTS → 1.2 节帧序列
+
+### 3.3 Python 示例
+
+```python
+import socket, json, struct
+
+sock = socket.create_connection(("127.0.0.1", 8001))
+
+def send(meta, payload=b""):
+    meta = dict(meta, payload_len=len(payload))
+    raw = json.dumps(meta, ensure_ascii=False).encode()
+    sock.sendall(struct.pack(">I", len(raw)) + raw + payload)
+
+def recv():
+    n = struct.unpack(">I", read_exact(4))[0]
+    meta = json.loads(read_exact(n))
+    return meta, read_exact(meta.pop("payload_len", 0))
+
+def read_exact(n):
+    buf = b""
+    while len(buf) < n:
+        buf += sock.recv(n - len(buf))
+    return buf
+
+# 文本转语音导出：一次拿整段 WAV
+send({"cmd": "tts", "text": "同学们，过马路要走斑马线。", "voice": "male_calm"})
+meta, wav = recv()
+open("tts.wav", "wb").write(wav)
+
+# 文本对话（流式，逐句上屏）
+send({"session_id": "u1", "mode": "text", "text": "你好", "stream": True})
+while True:
+    meta, pcm = recv()
+    t = meta.get("type")
+    if t == "sentence":
+        print("字幕:", meta["text"])
+    elif t == "audio":
+        pass        # pcm 可直接喂给播放器
+    elif t in ("end", "error"):
+        break
+```
+
+> 也可以直接用仓库里的客户端封装：`client/transports.py` 的 `TcpTransport`（已处理分帧、粘包、流式聚合）。
+
+### 3.4 C# / Unity
+
+见 `unity/EchoLearnTcpClient.cs`（异步流式解析 `sentence` / `audio` / `end` 帧）。
+
+---
+
+## 4. UDP 协议
+
+### 4.1 包格式
+
+```
+magic(4B "QVC1") + type(1B) + txid(2B 大端) + 业务字段
+```
+
+同一请求的所有响应包使用相同 `txid`，客户端按 `txid` 过滤。
+
+| type | 方向 | 业务字段 |
+|---|---|---|
+| 1 `START` | 请求 | JSON meta（`session_id` / `sample_rate` / `stream` / `voice`） |
+| 2 `CHUNK` | 请求 | `seq(2B BE)` + 音频分片 |
+| 3 `END` | 请求 | 无（表示音频发送完毕） |
+| 4 `META` | 响应 | `meta_len(2B BE)` + JSON（`type`: transcript/reply/sentence/end） |
+| 5 `AUDIO` | 响应 | `seq(2B BE)` + ≤1100B PCM16 分片 |
+| 6 `END` | 响应 | 无（结束标记） |
+| 7 `ERROR` | 响应 | JSON 错误信息 |
+| 8 `TEXT` | 请求 | `text_len(2B BE)` + UTF-8 文本 [+ `voice_len(2B)` + 人声 id] |
+| 9 `TTS` | 请求 | 同 8，纯文本转语音导出 |
+| 10 `VOICES` | 请求 | 无（查询人声列表） |
+
+- 语音对话：`START`（带 meta）→ 若干 `CHUNK`（每片 ≤1100B）→ `END`
+- 文本对话 / TTS：单包 8 / 9 即可
+- 响应：`META`（reply/sentence）→ 多个 `AUDIO` → `END`
+- UDP 不保证顺序与到达，脚本调用建议直接用 `UdpTransport`（已实现分片、按序拼接、超时重发）
+
+### 4.2 Python 示例
+
+```python
+import socket, struct, json
+
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sock.settimeout(5)
+
+def pack(ptype, txid, body=b"", seq=0):
+    head = b"QVC1" + struct.pack(">BH", ptype, txid)
+    return head + (struct.pack(">H", seq) + body if ptype == 2 else body)
+
+# 文本转语音导出（type=9）
+text = "同学们，过马路要走斑马线。".encode()
+voice = b"male_calm"
+body = struct.pack(">H", len(text)) + text + struct.pack(">H", len(voice)) + voice
+sock.sendto(pack(9, 1, body), ("127.0.0.1", 8002))
+
+wav = b""
+while True:
+    data, _ = sock.recvfrom(65535)
+    ptype = data[4]
+    if ptype == 4:                       # META
+        n = struct.unpack(">H", data[7:9])[0]
+        print(json.loads(data[9:9 + n]))
+    elif ptype == 5:                     # AUDIO 分片
+        wav += data[9:]
+    elif ptype == 6:                     # END
+        break
+open("tts.wav", "wb").write(wav)
+```
+
+---
+
+## 5. 常见问题
+
+| 现象 | 排查 |
+|---|---|
+| 连接失败 / 无响应 | 服务端是否启动；监听地址是否为 `0.0.0.0`（跨机器）；防火墙是否放行 8000-8002 |
+| 首次请求很慢 | 模型预热与首句合成，正常 1.5~3 秒出声 |
+| 声音断断续续 | 网络抖动导致分片到达不匀，客户端应先预缓冲约 0.8 秒再播放 |
+| 音色不对 / 报错 | `voice` 必须是 `/api/v1/voices` 返回的 `id`，不传则用服务端默认 |
+
+多语言界面：客户端与服务端均支持简体中文、繁體中文、English、日本語、한국어、Español、Français、Deutsch，可在界面右上角/「服务设置」里切换。

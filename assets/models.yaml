@@ -1,0 +1,104 @@
+# ============================================================
+#  推荐对话大模型清单（GGUF，全部可离线加载，无需联网即可推理）
+#  服务端界面「模型管理」读取本文件：已下载的可直接选用，
+#  未下载的显示为灰色，点「下载」后自动下载到 models/ 目录。
+#
+#  字段说明：
+#    id        唯一标识，记录到 settings.json 作为当前模型
+#    name      界面显示名称
+#    repo      HuggingFace 仓库（均非 gated，可直接下载）
+#    file      GGUF 文件名通配符：仓库内有多个量化时靠它精确挑选；
+#              分片模型（*-00001-of-0000N.gguf）用 * 通配，会自动下载全部分片
+#    params    参数量（界面展示用）
+#    quant     量化方式
+#    size_gb   文件总大小（GB），用于判断本地是否已下载完成
+#    min_vram  建议最低显存（GB），低于该值也能跑，只是部分层走 CPU
+#    note      备注（英文，避免多语言维护成本）
+# ============================================================
+endpoints:
+  - https://hf-mirror.com   # 国内镜像（优先）
+  - https://huggingface.co  # 官方源（镜像不可用时自动回退）
+
+models:
+  # ---------------- Qwen3（默认，中文最自然，无思考模式）
+  - id: qwen3-4b-instruct-q4km
+    name: Qwen3-4B-Instruct-2507 · Q4_K_M
+    repo: unsloth/Qwen3-4B-Instruct-2507-GGUF
+    file: "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+    params: 4B
+    quant: Q4_K_M
+    size_gb: 2.33
+    min_vram: 4
+    note: "Default model. Best balance of Chinese quality and speed on 8 GB VRAM."
+
+  # ---------------- Qwen2.5（成熟稳定，兼容性好）
+  - id: qwen2.5-0.5b-instruct-q4km
+    name: Qwen2.5-0.5B-Instruct · Q4_K_M
+    repo: bartowski/Qwen2.5-0.5B-Instruct-GGUF
+    file: "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf"
+    params: 0.5B
+    quant: Q4_K_M
+    size_gb: 0.37
+    min_vram: 1.5
+    note: "Smallest model. Only for smoke tests and low-end machines."
+
+  - id: qwen2.5-1.5b-instruct-q4km
+    name: Qwen2.5-1.5B-Instruct · Q4_K_M
+    repo: bartowski/Qwen2.5-1.5B-Instruct-GGUF
+    file: "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf"
+    params: 1.5B
+    quant: Q4_K_M
+    size_gb: 0.92
+    min_vram: 2
+    note: "Small and fast, runs on 4 GB VRAM or CPU."
+
+  - id: qwen2.5-3b-instruct-q4km
+    name: Qwen2.5-3B-Instruct · Q4_K_M
+    repo: bartowski/Qwen2.5-3B-Instruct-GGUF
+    file: "Qwen2.5-3B-Instruct-Q4_K_M.gguf"
+    params: 3B
+    quant: Q4_K_M
+    size_gb: 1.80
+    min_vram: 3
+    note: "Stable Chinese chat, lower VRAM than 4B."
+
+  - id: qwen2.5-7b-instruct-q4km
+    name: Qwen2.5-7B-Instruct · Q4_K_M
+    repo: bartowski/Qwen2.5-7B-Instruct-GGUF
+    file: "Qwen2.5-7B-Instruct-Q4_K_M*.gguf"
+    params: 7B
+    quant: Q4_K_M
+    size_gb: 4.36
+    min_vram: 6
+    note: "Nice quality boost, needs 8 GB VRAM for full GPU offload."
+
+  - id: qwen2.5-14b-instruct-q4km
+    name: Qwen2.5-14B-Instruct · Q4_K_M
+    repo: bartowski/Qwen2.5-14B-Instruct-GGUF
+    file: "Qwen2.5-14B-Instruct-Q4_K_M*.gguf"
+    params: 14B
+    quant: Q4_K_M
+    size_gb: 8.37
+    min_vram: 11
+    note: "Best quality of the list, needs 12 GB+ VRAM."
+
+  # ---------------- 其它开源模型（英文/多语言场景）
+  - id: phi-3.5-mini-instruct-q4km
+    name: Phi-3.5-mini-instruct · Q4_K_M
+    repo: bartowski/Phi-3.5-mini-instruct-GGUF
+    file: "Phi-3.5-mini-instruct-Q4_K_M.gguf"
+    params: 3.8B
+    quant: Q4_K_M
+    size_gb: 2.23
+    min_vram: 4
+    note: "Strong English reasoning, weaker Chinese."
+
+  - id: llama-3.2-3b-instruct-q4km
+    name: Llama-3.2-3B-Instruct · Q4_K_M
+    repo: bartowski/Llama-3.2-3B-Instruct-GGUF
+    file: "Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+    params: 3B
+    quant: Q4_K_M
+    size_gb: 1.88
+    min_vram: 3
+    note: "Multilingual English-first model from Meta."

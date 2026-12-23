@@ -1,0 +1,61 @@
+# 依赖清单（conda 环境 qwen，Python 3.11）
+# 1) 基础依赖
+numpy<3
+soundfile
+sounddevice
+requests
+pyyaml
+huggingface_hub
+# 2) 服务端
+fastapi
+uvicorn[standard]
+python-multipart
+faster-whisper
+# 3) 离线语音合成
+piper-tts
+# 4) 图形客户端
+PyQt5
+pystray            # 服务端最小化到系统托盘（Windows 通知区），依赖 Pillow
+# 5) 大模型推理（CUDA 版 wheel，需单独安装，见下方说明）
+# llama-cpp-python==0.3.37  (cu124 预编译 wheel)
+#   下载: https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.37-cu124/
+#         llama_cpp_python-0.3.37-py3-none-win_amd64.whl
+#   安装: pip install llama_cpp_python-0.3.37-py3-none-win_amd64.whl
+#
+# 6) 自然女声 TTS：CosyVoice2-0.5B（GPU 推理，Piper 作为后备）
+#   注意：torch 必须走 CUDA 专用源，否则会被依赖包替换成 CPU 版；
+#         其它依赖安装时若提示要变更 torch，请加 --no-deps
+#   pip install torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0
+torchaudio==2.11.0
+transformers==4.51.3
+hyperpyyaml
+omegaconf
+einops
+conformer
+diffusers
+hydra-core
+inflect
+librosa
+onnxruntime
+modelscope
+wetext
+scipy
+tqdm
+pyarrow
+matplotlib
+# CosyVoice 运行期间接依赖（安装时用 --no-deps，避免改动 torch）
+lightning
+torchmetrics
+lightning-utilities
+rich
+pygments
+markdown-it-py
+mdurl
+gdown
+rootutils
+unidecode
+x-transformers
+wget
+# 说明：third_party/CosyVoice-main 为官方仓库源码（含少量 Windows 兼容补丁），
+#       third_party/CosyVoice-main/third_party/Matcha-TTS 为 Matcha-TTS 源码
