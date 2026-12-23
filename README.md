@@ -124,6 +124,28 @@ The server GUI opens and starts the service automatically (`EchoLearnServer.exe 
 | `config.8gb.yaml` | large-v3-turbo | CosyVoice2 (fp16) | 8 GB | default |
 | `config.8gb-lite.yaml` | large-v3-turbo | Piper | 6 GB | fastest start, no CosyVoice |
 
+### Protecting the model file (encrypted `.elmm`)
+
+When you hand the app to someone else, you can ship an encrypted model instead of a plain GGUF:
+
+```bash
+# 1) client machine: read its machine id and send it to you
+python scripts/encrypt_model.py --show-machine
+
+# 2) publisher: encrypt and bind the license to that machine (optional --expires 2027-12-31)
+python scripts/encrypt_model.py -i models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf --bind <machine-id>
+```
+
+- Output: `models/xxx.elmm` (AES-256-GCM, 8 MB chunks, tamper-proof) plus `license.key`
+  (`key=`, optional `machine=`, optional `expires=`).
+- Point `llm.model_path` at the `.elmm`; the server decrypts it to a private temp file at
+  startup (~3 s for a 4B Q4 model) and deletes it when the service stops.
+- Ship `license.key` next to `EchoLearnServer.exe`. Missing / wrong machine / expired license
+  makes the model refuse to load, with a clear message.
+- Limit: Python-level encryption stops "copy the file and use it", not a determined reverse
+  engineer. For stronger protection use per-machine licenses (`--bind <id>`) or a native or
+  online licensing scheme.
+
 ### Switching the chat model
 
 - **GUI**: server window → *Model* → *Manage* → download, then *Use this model* → restart the service.

@@ -99,15 +99,22 @@ def find_entry(model_id: str) -> Optional[ModelEntry]:
 
 # ---------------------------------------------------------------- 本地检测
 def local_files(entry: ModelEntry) -> List[Path]:
-    """models/ 目录下与该模型文件名通配匹配的 GGUF（分片会返回多片）。"""
+    """models/ 目录下与该模型文件名通配匹配的模型（分片会返回多片）。
+
+    同时接受加密分发文件：`xxx.gguf` 加密后叫 `xxx.elmm`，同样视为已就绪。
+    """
     folder = models_dir()
     if not folder.is_dir():
         return []
+    plain = entry.pattern.lower()
+    enc = (plain[:-5] + ".elmm") if plain.endswith(".gguf") else plain
     hits = [
         f
         for f in folder.iterdir()
-        if f.is_file() and f.suffix.lower() == ".gguf"
-        and fnmatch.fnmatch(f.name.lower(), entry.pattern.lower())
+        if f.is_file() and (
+            (f.suffix.lower() == ".gguf" and fnmatch.fnmatch(f.name.lower(), plain))
+            or (f.suffix.lower() == ".elmm" and fnmatch.fnmatch(f.name.lower(), enc))
+        )
     ]
     return sorted(hits, key=lambda p: p.name)
 

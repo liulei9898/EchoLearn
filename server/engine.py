@@ -16,6 +16,8 @@ import numpy as np
 
 from .config import AppConfig
 from .llm import ChatLLM
+from .model_crypto import cleanup as cleanup_models
+from .model_crypto import is_encrypted, prepare_model_path
 from .stt import SAMPLE_RATE, SpeechRecognizer
 from .tts import SpeechSynthesizer
 
@@ -84,7 +86,8 @@ class ConversationEngine:
         self.cfg = cfg
         self.stt = SpeechRecognizer(cfg.stt)
         self.tts = self._load_tts(cfg)
-        self.llm = ChatLLM(cfg.llm)
+        # 加密模型（.elmm）先解密到临时文件，llama.cpp 只看到临时明文
+        self.llm = ChatLLM(replace(cfg.llm, model_path=prepare_model_path(cfg.llm.model_path)))
         self._sessions: Dict[str, Dict[str, Any]] = {}
         self._sessions_lock = threading.Lock()
         self._pool = ThreadPoolExecutor(
@@ -462,11 +465,12 @@ class ConversationEngine:
             except Exception:
                 pass
         try:
-            self.llm = ChatLLM(replace(self.cfg.llm, model_path=path))
+            self.llm = ChatLLM(replace(self.cfg.llm, model_path=prepare_model_path(path)))
         except Exception:
             self.cfg.llm.model_path = old_path
             try:  # 新模型不可用：尽量恢复原模型，服务不至于彻底瘫掉
-                self.llm = ChatLLM(self.cfg.llm)
+                self.llm = ChatLLM(replace(self.cfg.llm,
+                                           model_path=prepare_model_path(old_path)))
             except Exception:
                 pass
             raise
@@ -504,6 +508,9 @@ class ConversationEngine:
     def info(self) -> Dict[str, Any]:
         llm_info = dict(self.llm.info())
         llm_info["path"] = self.cfg.llm.model_path
+        llm_info["encrypted"] = is_encrypted(self.cfg.llm.model_path)
+        if llm_info["encrypted"]:  # 显示加密文件名，而不是临时解出的 .gguf
+            llm_info["model"] = Path(self.cfg.llm.model_path).name
         return {
             "llm": llm_info,
             "stt": self.stt.info(),
@@ -521,4 +528,5 @@ class ConversationEngine:
                 llm.close()  # 及时还给显存，进程随后退出也不会留下僵尸上下文
             except Exception:
                 pass
+        cleanup_models()  # 删除解密出来的临时明文模型
         self._pool.shutdown(wait=False, cancel_futures=True)

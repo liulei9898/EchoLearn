@@ -124,6 +124,27 @@ python client/client_qt.py
 | `config.8gb.yaml` | large-v3-turbo | CosyVoice2 (fp16) | 8 GB | 默认 |
 | `config.8gb-lite.yaml` | large-v3-turbo | Piper | 6 GB | 启动最快、不装 CosyVoice |
 
+### 模型加密（`.elmm`，防止拷走直接用）
+
+把程序交给别人使用时，可以只发加密模型而不是明文 GGUF：
+
+```bash
+# 1) 客户机器上取机器码，发给你
+python scripts/encrypt_model.py --show-machine
+
+# 2) 发布方加密并绑定该机器（可选 --expires 2027-12-31 设置到期日）
+python scripts/encrypt_model.py -i models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf --bind <机器码>
+```
+
+- 产物：`models/xxx.elmm`（AES-256-GCM 分块加密，带完整性校验）+ `license.key`
+  （`key=`，可选 `machine=`、`expires=`）。
+- 把 `llm.model_path` 指向 `.elmm` 即可；服务端启动时解密到进程私有临时文件
+  （4B Q4 模型约 3 秒），服务停止时自动删除。
+- `license.key` 与 `EchoLearnServer.exe` 放在同一目录一起分发；缺失、机器不符或已过期都会
+  拒绝加载并给出明确提示。
+- 说明：纯 Python + 本地文件的加密能挡住"拷走即用"，但挡不住专业逆向；需要更强保护时用
+  按机器授权（`--bind <机器码>`），或改成原生加密加载器 / 联网授权。
+
 ### 切换对话大模型
 
 - **界面**：服务端窗口 →「模型」→「管理」→ 下载后点「使用此模型」→ 重启服务。
