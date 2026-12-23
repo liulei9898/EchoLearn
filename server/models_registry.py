@@ -116,7 +116,7 @@ def local_files(entry: ModelEntry) -> List[Path]:
             or (f.suffix.lower() == ".elmm" and fnmatch.fnmatch(f.name.lower(), enc))
         )
     ]
-    return sorted(hits, key=lambda p: p.name)
+    return sorted(hits, key=lambda p: (p.suffix.lower() != ".gguf", p.name))
 
 
 def local_model_path(entry: ModelEntry) -> str:
