@@ -4,7 +4,7 @@
 
 **简体中文** · [繁體中文](README.zh-TW.md) · [English](README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-![EchoLearn 桌面客户端](docs/images/client-light.png)
+![EchoLearn 桌面客户端](docs/images/zh-CN/client-light.png)
 
 EchoLearn 是一套可以在一台 Windows 电脑上独立运行的桌面语音助手：**PyQt5 客户端** + **tkinter 服务端界面** + **FastAPI HTTP 服务**，另外提供 **TCP / UDP** 接入，方便 Unity 等引擎调用。识别、对话、合成全部在本机完成，音频不会离开设备。
 
@@ -159,15 +159,15 @@ curl -N -X POST "http://127.0.0.1:8000/api/v1/chat?session_id=demo&stream=1" \
 
 | 客户端 · 浅色 | 客户端 · 深色 |
 |---|---|
-| ![客户端浅色](docs/images/client-light.png) | ![客户端深色](docs/images/client-dark.png) |
+| ![客户端浅色](docs/images/zh-CN/client-light.png) | ![客户端深色](docs/images/zh-CN/client-dark.png) |
 
 | 服务端 · 浅色 | 服务端 · 深色 |
 |---|---|
-| ![服务端浅色](docs/images/server-light.png) | ![服务端深色](docs/images/server-dark.png) |
+| ![服务端浅色](docs/images/zh-CN/server-light.png) | ![服务端深色](docs/images/zh-CN/server-dark.png) |
 
 | 模型管理 | 语音合成台 |
 |---|---|
-| ![模型管理](docs/images/server-models.png) | ![语音合成](docs/images/tts-light.png) |
+| ![模型管理](docs/images/zh-CN/server-models.png) | ![语音合成](docs/images/zh-CN/tts-light.png) |
 
 ## 打包为独立 exe
 

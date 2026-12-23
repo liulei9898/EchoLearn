@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [English](README.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-![EchoLearn 데스크톱 클라이언트](docs/images/client-light.png)
+![EchoLearn 데스크톱 클라이언트](docs/images/ko/client-light.png)
 
 EchoLearn은 Windows PC 한 대에서 완결되는 데스크톱 음성 비서입니다. **PyQt5 클라이언트**, **tkinter 서버 화면**, **FastAPI HTTP 서비스**와 함께 Unity 등에서 쓸 수 있는 **TCP / UDP**를 제공합니다. 인식·대화·합성이 모두 로컬에서 실행되므로 음성이 기기 밖으로 나가지 않습니다.
 
@@ -159,15 +159,15 @@ curl -N -X POST "http://127.0.0.1:8000/api/v1/chat?session_id=demo&stream=1" \
 
 | 클라이언트 · 라이트 | 클라이언트 · 다크 |
 |---|---|
-| ![client light](docs/images/client-light.png) | ![client dark](docs/images/client-dark.png) |
+| ![client light](docs/images/ko/client-light.png) | ![client dark](docs/images/ko/client-dark.png) |
 
 | 서버 · 라이트 | 서버 · 다크 |
 |---|---|
-| ![server light](docs/images/server-light.png) | ![server dark](docs/images/server-dark.png) |
+| ![server light](docs/images/ko/server-light.png) | ![server dark](docs/images/ko/server-dark.png) |
 
 | 모델 관리 | 음성 합성 |
 |---|---|
-| ![model manager](docs/images/server-models.png) | ![tts](docs/images/tts-light.png) |
+| ![model manager](docs/images/ko/server-models.png) | ![tts](docs/images/ko/tts-light.png) |
 
 ## 단독 exe 빌드
 

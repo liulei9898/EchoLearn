@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [English](README.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-![EchoLearn デスクトップクライアント](docs/images/client-light.png)
+![EchoLearn デスクトップクライアント](docs/images/ja/client-light.png)
 
 EchoLearn は 1 台の Windows PC で完結するデスクトップ音声アシスタントです。**PyQt5 クライアント**、**tkinter サーバー画面**、**FastAPI HTTP サービス**に加え、Unity などから使える **TCP / UDP** を提供します。認識・対話・合成はすべてローカルで実行され、音声が外部へ送信されることはありません。
 
@@ -159,15 +159,15 @@ curl -N -X POST "http://127.0.0.1:8000/api/v1/chat?session_id=demo&stream=1" \
 
 | クライアント・ライト | クライアント・ダーク |
 |---|---|
-| ![client light](docs/images/client-light.png) | ![client dark](docs/images/client-dark.png) |
+| ![client light](docs/images/ja/client-light.png) | ![client dark](docs/images/ja/client-dark.png) |
 
 | サーバー・ライト | サーバー・ダーク |
 |---|---|
-| ![server light](docs/images/server-light.png) | ![server dark](docs/images/server-dark.png) |
+| ![server light](docs/images/ja/server-light.png) | ![server dark](docs/images/ja/server-dark.png) |
 
 | モデル管理 | 音声合成 |
 |---|---|
-| ![model manager](docs/images/server-models.png) | ![tts](docs/images/tts-light.png) |
+| ![model manager](docs/images/ja/server-models.png) | ![tts](docs/images/ja/tts-light.png) |
 
 ## 単体 exe のビルド
 

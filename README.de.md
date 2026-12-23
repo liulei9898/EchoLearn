@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [English](README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · **Deutsch**
 
-![EchoLearn Desktop-Client](docs/images/client-light.png)
+![EchoLearn Desktop-Client](docs/images/de/client-light.png)
 
 EchoLearn ist ein Desktop-Sprachassistent für einen einzelnen Windows-PC: **PyQt5-Client**, **tkinter-Serverfenster** und **FastAPI-HTTP-Dienst**, dazu **TCP / UDP** für Engines wie Unity. Erkennung, Dialog und Synthese laufen lokal – das Audio verlässt das Gerät nicht.
 
@@ -159,15 +159,15 @@ Streaming-Frame (HTTP `?stream=1`, TCP und UDP): `[4 Byte BE Meta-Länge][UTF-8 
 
 | Client · hell | Client · dunkel |
 |---|---|
-| ![client light](docs/images/client-light.png) | ![client dark](docs/images/client-dark.png) |
+| ![client light](docs/images/de/client-light.png) | ![client dark](docs/images/de/client-dark.png) |
 
 | Server · hell | Server · dunkel |
 |---|---|
-| ![server light](docs/images/server-light.png) | ![server dark](docs/images/server-dark.png) |
+| ![server light](docs/images/de/server-light.png) | ![server dark](docs/images/de/server-dark.png) |
 
 | Modellverwaltung | TTS-Studio |
 |---|---|
-| ![model manager](docs/images/server-models.png) | ![tts](docs/images/tts-light.png) |
+| ![model manager](docs/images/de/server-models.png) | ![tts](docs/images/de/tts-light.png) |
 
 ## EXE bauen
 

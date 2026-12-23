@@ -4,7 +4,7 @@
 
 [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [English](README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md) · [Deutsch](README.de.md)
 
-![Cliente de escritorio EchoLearn](docs/images/client-light.png)
+![Cliente de escritorio EchoLearn](docs/images/es/client-light.png)
 
 EchoLearn es un asistente de voz de escritorio que funciona en un solo PC con Windows: **cliente PyQt5**, **interfaz de servidor en tkinter** y **servicio HTTP con FastAPI**, además de **TCP / UDP** para motores como Unity. El reconocimiento, el diálogo y la síntesis se ejecutan en local: el audio nunca sale del equipo.
 
@@ -159,15 +159,15 @@ Trama en streaming (HTTP `?stream=1`, TCP y UDP): `[longitud meta 4 bytes BE][me
 
 | Cliente · claro | Cliente · oscuro |
 |---|---|
-| ![client light](docs/images/client-light.png) | ![client dark](docs/images/client-dark.png) |
+| ![client light](docs/images/es/client-light.png) | ![client dark](docs/images/es/client-dark.png) |
 
 | Servidor · claro | Servidor · oscuro |
 |---|---|
-| ![server light](docs/images/server-light.png) | ![server dark](docs/images/server-dark.png) |
+| ![server light](docs/images/es/server-light.png) | ![server dark](docs/images/es/server-dark.png) |
 
 | Gestor de modelos | Estudio TTS |
 |---|---|
-| ![model manager](docs/images/server-models.png) | ![tts](docs/images/tts-light.png) |
+| ![model manager](docs/images/es/server-models.png) | ![tts](docs/images/es/tts-light.png) |
 
 ## Compilar ejecutables
 
