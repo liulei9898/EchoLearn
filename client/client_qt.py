@@ -825,10 +825,14 @@ class MainWindow(QMainWindow):
         self.proto_combo = QComboBox()
         self.proto_combo.addItems(["HTTP", "TCP", "UDP"])
         self.proto_combo.currentTextChanged.connect(self._update_port)
+        # 换协议 / 地址 / 端口后重新拉模型与人声清单（服务端可能不是同一台）
+        self.proto_combo.currentTextChanged.connect(lambda _t: QTimer.singleShot(30, self._fetch_models))
 
         self.host_edit = QLineEdit("127.0.0.1")
         self.port_spin = QSpinBox()
         self.port_spin.setRange(1, 65535)
+        self.host_edit.editingFinished.connect(self._fetch_models)
+        self.port_spin.editingFinished.connect(self._fetch_models)
 
         self.device_combo = QComboBox()
         self.device_combo.setMinimumWidth(220)
@@ -1001,7 +1005,7 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------ 模型下拉
     def _fetch_models(self) -> None:
         """从服务端拉取可用模型（对话模型 + 语音模型），失败时保持原列表。"""
-        if self._models_busy:
+        if self._models_busy or self._applying:
             return
         self._models_busy = True
         self.models_worker = ModelsWorker(

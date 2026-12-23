@@ -8,7 +8,9 @@ REM Interpreter: "python" from PATH, or pass PYTHON=<full path> when calling thi
 if not defined PYTHON set PYTHON=python
 set PY=%PYTHON%
 REM Locate piper's espeak-ng data inside the current environment
-for /f "usebackq delims=" %%P in (`"%PY%" -c "import pathlib,piper_tts;print(pathlib.Path(piper_tts.__file__).parent)" 2^>nul`) do set PIPER_PKG=%%P
+"%PY%" -c "import pathlib,piper_tts;print(pathlib.Path(piper_tts.__file__).parent,end='')" > "%TEMP%\echolearn_piper.txt" 2>nul
+set PIPER_PKG=
+if exist "%TEMP%\echolearn_piper.txt" set /p PIPER_PKG=<"%TEMP%\echolearn_piper.txt"
 if not defined PIPER_PKG (
   echo ERROR: piper-tts is not installed in %PY%
   exit /b 1
