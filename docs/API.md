@@ -114,6 +114,43 @@ client.OnKeyword += (id, action) => {
 };
 ```
 
+### 1.6 敏感词过滤（输入 + 输出双向）
+
+配置在 `assets/sensitive_words.yaml`：
+
+| 字段 | 说明 |
+|---|---|
+| `enabled` | 总开关 |
+| `mode` | `mask`=命中词替换为 `replacement`（默认 `*`）后继续对话；`refuse`=用户输入命中直接返回 `refuse_reply`，**不调用大模型** |
+| `scan` | `user`=识别文本/打字，`reply`=模型回复（默认两者都过滤） |
+| `refuse_reply` | refuse 模式下的固定回复（也会合成语音） |
+| `words` | 敏感词表，中英均可；匹配忽略大小写、空格与标点（“傻 逼”“f.u.c.k”也能命中） |
+
+返回 `moderation` 字段：
+
+```json
+{"input": ["傻逼"], "output": []}
+```
+
+- 一次性 JSON：顶层 `moderation`；`chat/text` 的 `transcript` 是**过滤后**的文本（mask 模式可见 `*`）
+- 流式：`reply`、`end` 帧带 `moderation`；TCP / UDP 同理（UDP 在 META 帧）
+- `/health` 的 `info.moderation` 显示 `enabled / mode / count / scan`
+
+```bash
+# mask 模式：脏话变 *，模型正常回答；moderation.input 记录命中原词
+curl -X POST http://127.0.0.1:8000/api/v1/chat/text \
+     -H "Content-Type: application/json" \
+     -d '{"session_id":"m1","text":"你个傻逼，走开","tts":false}'
+```
+
+```json
+{"status": "ok", "transcript": "你个*，走开", "reply": "哎呀，别这样哦，我们一起好好说话～",
+ "moderation": {"input": ["傻逼"], "output": []}, "timings": {"llm": 0.62, "total": 0.62}}
+```
+
+> 词表只带少量示例词，正式上线请按当地合规要求扩充（色情、暴力、政治敏感等），
+> 英文词为子串匹配（`porn` 会命中 `pornography`）。
+
 ---
 
 ## 2. HTTP 接口

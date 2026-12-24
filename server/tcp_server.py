@@ -133,6 +133,7 @@ class TcpVoiceServer:
                 "transcript": result.transcript,
                 "reply": result.reply,
                 "keywords": result.keywords,
+                "moderation": result.moderation,
                 "audio_format": "wav",
                 "audio_sample_rate": result.sample_rate,
                 "timings": result.timings,
@@ -217,6 +218,7 @@ class TcpVoiceServer:
                         "type": "reply", "reply": ev["text"], "format": "pcm16",
                         "sample_rate": ev["sample_rate"], "timings": ev.get("timings", {}),
                         "keywords": ev.get("keywords", []),
+                        "moderation": ev.get("moderation", {}),
                     })
                 elif kind == "audio":
                     await self._send(
@@ -236,6 +238,7 @@ class TcpVoiceServer:
                         "reply": ev.get("reply", ""), "timings": ev.get("timings", {}),
                         "sample_rate": ev.get("sample_rate", 0), "audio_chunks": seq,
                         "keywords": ev.get("keywords", []),
+                        "moderation": ev.get("moderation", {}),
                     })
                 elif kind == "error":
                     await self._send(writer, {"type": "error", "status": "error", "error": ev["error"]})

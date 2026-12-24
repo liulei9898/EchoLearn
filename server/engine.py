@@ -19,6 +19,7 @@ from .keywords import KeywordMatcher
 from .llm import ChatLLM
 from .model_crypto import cleanup as cleanup_models
 from .model_crypto import is_encrypted, prepare_model_path
+from .sensitive import SensitiveFilter
 from .stt import SAMPLE_RATE, SpeechRecognizer
 from .tts import SpeechSynthesizer
 
@@ -79,6 +80,7 @@ class ChatResult:
     sample_rate: int
     timings: Dict[str, float] = field(default_factory=dict)
     keywords: List[Dict[str, object]] = field(default_factory=list)
+    moderation: Dict[str, object] = field(default_factory=dict)
 
 
 class ConversationEngine:
@@ -89,6 +91,7 @@ class ConversationEngine:
         self.stt = SpeechRecognizer(cfg.stt)
         self.tts = self._load_tts(cfg)
         self.keywords = KeywordMatcher()  # assets/keywords.yaml：语音指令词
+        self.sensitive = SensitiveFilter()  # assets/sensitive_words.yaml：敏感词过滤
         # 加密模型（.elmm）先解密到临时文件，llama.cpp 只看到临时明文
         self.llm = ChatLLM(replace(cfg.llm, model_path=prepare_model_path(cfg.llm.model_path)))
         self._sessions: Dict[str, Dict[str, Any]] = {}
@@ -165,15 +168,25 @@ class ConversationEngine:
                 timings["total"] = round(time.perf_counter() - t0, 3)
                 return ChatResult(session_id, "", "", b"", self.tts.sample_rate, timings)
 
-            reply, timings_llm = self._generate(sess, transcript)
-            timings.update(timings_llm)
+            transcript, in_hits, blocked = self.sensitive.check(transcript, "user")
+            moderation: Dict[str, object] = {"input": in_hits, "output": []}
+            if blocked:  # 输入命中且 mode=refuse：直接给固定话术，不调大模型
+                reply = self.sensitive.refuse_reply
+                timings["llm"] = 0.0
+            else:
+                reply, timings_llm = self._generate(sess, transcript)
+                timings.update(timings_llm)
+                reply, out_hits, out_blocked = self.sensitive.check(reply, "reply")
+                moderation["output"] = out_hits
+                if out_blocked:
+                    reply = self.sensitive.refuse_reply
             keywords = self.match_keywords(transcript, reply)
 
             t2 = time.perf_counter()
             wav, sr = self.tts.synthesize_wav(reply, voice)
             timings["tts"] = round(time.perf_counter() - t2, 3)
             timings["total"] = round(time.perf_counter() - t0, 3)
-            return ChatResult(session_id, transcript, reply, wav, sr, timings, keywords)
+            return ChatResult(session_id, transcript, reply, wav, sr, timings, keywords, moderation)
 
     def match_keywords(self, transcript: str = "", reply: str = "") -> List[Dict[str, object]]:
         """识别文本 + 回复文本里的关键词（用户说的优先，方便游戏侧先处理指令）。"""
@@ -216,17 +229,27 @@ class ConversationEngine:
             timings: Dict[str, float] = {}
             with sess["lock"]:
                 t0 = time.perf_counter()
-                reply, t = self._generate(sess, text)
+                clean, in_hits, blocked = self.sensitive.check(text, "user")
+                moderation: Dict[str, object] = {"input": in_hits, "output": []}
+                if blocked:  # 输入命中且 mode=refuse：固定话术，不调大模型
+                    reply = self.sensitive.refuse_reply
+                    t = {"llm": 0.0}
+                else:
+                    reply, t = self._generate(sess, clean)
+                    reply, out_hits, out_blocked = self.sensitive.check(reply, "reply")
+                    moderation["output"] = out_hits
+                    if out_blocked:
+                        reply = self.sensitive.refuse_reply
+                keywords = self.match_keywords(clean, reply)
                 timings.update(t)
-                keywords = self.match_keywords(text, reply)
                 if not tts:  # 只要文字：跳过语音合成，省掉整段 TTS 耗时
                     timings["total"] = round(time.perf_counter() - t0, 3)
-                    return ChatResult(session_id, text, reply, b"", self.tts.sample_rate,
-                                      timings, keywords)
+                    return ChatResult(session_id, clean, reply, b"", self.tts.sample_rate,
+                                      timings, keywords, moderation)
                 wav, sr = self.tts.synthesize_wav(reply, voice)
                 timings["tts"] = round(time.perf_counter() - t0 - t["llm"], 3)
                 timings["total"] = round(time.perf_counter() - t0, 3)
-                return ChatResult(session_id, text, reply, wav, sr, timings, keywords)
+                return ChatResult(session_id, clean, reply, wav, sr, timings, keywords, moderation)
 
         loop = asyncio.get_running_loop()
         return await loop.run_in_executor(self._pool, _job)
@@ -337,22 +360,34 @@ class ConversationEngine:
                         timings["stt"] = round(time.perf_counter() - t0, 3)
                     else:
                         transcript = (text or "").strip()
+                    transcript, in_hits, blocked = self.sensitive.check(transcript, "user")
+                    moderation: Dict[str, object] = {"input": in_hits, "output": []}
                     emit({"type": "transcript", "text": transcript,
                           "keywords": self.keywords.match(transcript, "user")})
                     if not transcript:
                         timings["total"] = round(time.perf_counter() - t_start, 3)
                         emit({"type": "done", "reply": "", "timings": timings,
-                              "sample_rate": self.tts.sample_rate, "keywords": []})
+                              "sample_rate": self.tts.sample_rate, "keywords": [],
+                              "moderation": moderation})
                         return
 
-                    t1 = time.perf_counter()
-                    reply = self.llm.complete(sess["history"], transcript)
-                    timings["llm"] = round(time.perf_counter() - t1, 3)
-                    self._remember(sess, transcript, reply)
+                    if blocked:  # 输入命中且 mode=refuse：固定话术，不调大模型
+                        reply = self.sensitive.refuse_reply
+                        timings["llm"] = 0.0
+                    else:
+                        t1 = time.perf_counter()
+                        reply = self.llm.complete(sess["history"], transcript)
+                        timings["llm"] = round(time.perf_counter() - t1, 3)
+                        self._remember(sess, transcript, reply)
+                        reply, out_hits, out_blocked = self.sensitive.check(reply, "reply")
+                        moderation["output"] = out_hits
+                        if out_blocked:
+                            reply = self.sensitive.refuse_reply
                     sr = self.tts.sample_rate
                     reply_keywords = self.keywords.match(reply, "reply")
                     emit({"type": "reply", "text": reply, "sample_rate": sr,
-                          "timings": dict(timings), "keywords": reply_keywords})
+                          "timings": dict(timings), "keywords": reply_keywords,
+                          "moderation": moderation})
 
                     t2 = time.perf_counter()
                     segments = [s for s in self._split_segments(reply) if s.strip()]
@@ -369,7 +404,8 @@ class ConversationEngine:
                     timings["tts"] = round(time.perf_counter() - t2, 3)
                     timings["total"] = round(time.perf_counter() - t_start, 3)
                     emit({"type": "done", "reply": reply, "timings": timings, "sample_rate": sr,
-                          "keywords": self.keywords.match(transcript, "user") + reply_keywords})
+                          "keywords": self.keywords.match(transcript, "user") + reply_keywords,
+                          "moderation": moderation})
             except Exception as exc:  # 交给调用方转成协议错误
                 emit({"type": "error", "error": str(exc)})
             finally:
@@ -392,10 +428,16 @@ class ConversationEngine:
             pieces = []
             try:
                 with sess["lock"]:
-                    for piece in self.llm.stream(sess["history"], text):
+                    clean, _hits, blocked = self.sensitive.check(text, "user")
+                    if blocked:  # 命中敏感词：直接给固定话术
+                        loop.call_soon_threadsafe(queue.put_nowait,
+                                                  ("delta", self.sensitive.refuse_reply))
+                        loop.call_soon_threadsafe(queue.put_nowait, ("done", None))
+                        return
+                    for piece in self.llm.stream(sess["history"], clean):
                         pieces.append(piece)
                         loop.call_soon_threadsafe(queue.put_nowait, ("delta", piece))
-                    self._remember(sess, text, "".join(pieces))
+                    self._remember(sess, clean, "".join(pieces))
                 loop.call_soon_threadsafe(queue.put_nowait, ("done", None))
             except Exception as exc:  # 交给消费端抛出
                 loop.call_soon_threadsafe(queue.put_nowait, ("error", exc))
@@ -535,6 +577,7 @@ class ConversationEngine:
             "keywords": {"enabled": self.keywords.enabled,
                          "count": len(self.keywords.keywords),
                          "scan": sorted(self.keywords.scan)},
+            "moderation": self.sensitive.stats(),
         }
 
     def close(self) -> None:

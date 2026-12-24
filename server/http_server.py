@@ -35,6 +35,7 @@ async def _frames(engine: ConversationEngine, session_id: str, audio: bytes | No
                 "type": "reply", "reply": ev["text"], "format": "pcm16",
                 "sample_rate": ev["sample_rate"], "timings": ev.get("timings", {}),
                 "keywords": ev.get("keywords", []),
+                "moderation": ev.get("moderation", {}),
             })
         elif kind == "audio":
             yield encode_frame(
@@ -53,6 +54,7 @@ async def _frames(engine: ConversationEngine, session_id: str, audio: bytes | No
                 "reply": ev.get("reply", ""), "timings": ev.get("timings", {}),
                 "sample_rate": ev.get("sample_rate", 0), "audio_chunks": seq,
                 "keywords": ev.get("keywords", []),
+                "moderation": ev.get("moderation", {}),
             })
         elif kind == "error":
             yield encode_frame({"type": "error", "status": "error", "error": ev["error"]})
@@ -206,6 +208,7 @@ def create_app(engine: ConversationEngine, cfg: ServerConfig) -> FastAPI:
             "transcript": result.transcript,
             "reply": result.reply,
             "keywords": result.keywords,
+            "moderation": result.moderation,
             "timings": result.timings,
             "audio": {
                 "format": "wav",
@@ -231,8 +234,10 @@ def create_app(engine: ConversationEngine, cfg: ServerConfig) -> FastAPI:
         resp: Dict[str, Any] = {
             "status": "ok",
             "session_id": result.session_id,
+            "transcript": result.transcript,
             "reply": result.reply,
             "keywords": result.keywords,
+            "moderation": result.moderation,
             "timings": result.timings,
         }
         if need_audio:
